@@ -23,6 +23,8 @@ app.listen(port, function (){
 });
 
 /*
+Példák:
+
 app.get('/api/users', async (req, res) => {
     const sql = 'SELECT * FROM users WHERE status = ?';
     const params = ['active'];
