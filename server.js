@@ -19,5 +19,5 @@ async function sendJsonToFrontend (res, sql, params = []) {
 }
 
 app.listen(port, function (){ 
-    console.log(`progi app listening at http://localhost:${port}`); 
+    console.log(`Server listening at http://localhost:${port}`); 
 });
