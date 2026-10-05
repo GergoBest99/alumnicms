@@ -21,3 +21,20 @@ async function sendJsonToFrontend (res, sql, params = []) {
 app.listen(port, function (){ 
     console.log(`Server listening at http://localhost:${port}`); 
 });
+
+/*
+app.get('/api/users', async (req, res) => {
+    const sql = 'SELECT * FROM users WHERE status = ?';
+    const params = ['active'];
+    let json_data = await DM.runQuery(sql, params);
+    res.json(json_data);
+});
+
+
+app.post('/api/users', async (req, res) => {
+    const sql = 'INSERT INTO users (name, email) VALUES (?, ?)';
+    const params = [req.body.name, req.body.email];
+    let json_data = await DM.runExecute(sql, params, req, req.session.userId);
+    res.json(json_data);
+});
+ */
