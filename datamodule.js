@@ -7,7 +7,7 @@ class DataModule {
             user: mysql_conn.user || 'root',
             port: mysql_conn.port || "3306",
             password: mysql_conn.password || '123456',
-            database: mysql_conn.database || 'ITBOLT'
+            database: mysql_conn.database || 'alumnicms'
         };
     }
 
