@@ -26,15 +26,15 @@ INSERT INTO `szakok` (`Id`, `Nev`) VALUES
 -- --------------------------------------------------------
 INSERT INTO `szemely` (`Id`, `Keresztnev`, `Vezeteknev`, `Email`, `Telefonszam`, `Jelszo`, `SzuletesiIdo`, `Lakcim`, `Iranyitoszam`, `Varos`, `Orszag`, `VegzesEve`, `Szerepkor`) VALUES
 -- Tanárok
-(1, 'Kovács', 'János', 'kovacs.janos@iskola.hu', '36301112233', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m11111111111111111111111', '1978-04-12', 'Fő út 12.', 8900, 'Zalaegerszeg', 'Magyarország', NULL, 'TANAR'),
-(2, 'Tóth', 'Éva', 'toth.eva@iskola.hu', '36202223344', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m22222222222222222222222', '1982-09-25', 'Kossuth Lajos utca 45.', 8900, 'Zalaegerszeg', 'Magyarország', NULL, 'TANAR'),
+(1, 'Kovács', 'János', 'kovacs.janos@iskola.hu', '36301112233', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '1978-04-12', 'Fő út 12.', 8900, 'Zalaegerszeg', 'Magyarország', NULL, 'TANAR'),
+(2, 'Tóth', 'Éva', 'toth.eva@iskola.hu', '36202223344', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '1982-09-25', 'Kossuth Lajos utca 45.', 8900, 'Zalaegerszeg', 'Magyarország', NULL, 'TANAR'),
 
 -- Diákok / Öregdiákok
-(3, 'Nagy', 'Péter', 'nagy.peter@gmail.com', '36303334455', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m33333333333333333333333', '2002-03-15', 'Petőfi Sándor utca 8.', 8900, 'Zalaegerszeg', 'Magyarország', 2021, 'DIAK'),
-(4, 'Szabó', 'Anna', 'szabo.anna@freemail.hu', '36704445566', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m44444444444444444444444', '2003-07-22', 'Deák Ferenc tér 3.', 8900, 'Zalaegerszeg', 'Magyarország', 2022, 'DIAK'),
-(5, 'Kiss', 'Balázs', 'kiss.balazs@outlook.com', '36205556677', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m55555555555555555555555', '2001-11-05', 'Ady Endre utca 14.', 8800, 'Nagykanizsa', 'Magyarország', 2020, 'DIAK'),
-(6, 'Horváth', 'Dóra', 'horvath.dora@gmail.com', '36306667788', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m66666666666666666666666', '2003-01-30', 'Béke sugárút 50.', 8900, 'Zalaegerszeg', 'Magyarország', 2022, 'DIAK'),
-(7, 'Varga', 'Gábor', 'varga.gabor@yahoo.com', '36707778899', '$2a$12$eImiTXuWVxfM37uY4JANjOL.eTYR.m77777777777777777777777', '2002-08-18', 'Zrínyi Miklós utca 9.', 8900, 'Zalaegerszeg', 'Magyarország', 2021, 'DIAK');
+(3, 'Nagy', 'Péter', 'nagy.peter@gmail.com', '36303334455', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '2002-03-15', 'Petőfi Sándor utca 8.', 8900, 'Zalaegerszeg', 'Magyarország', 2021, 'DIAK'),
+(4, 'Szabó', 'Anna', 'szabo.anna@freemail.hu', '36704445566', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '2003-07-22', 'Deák Ferenc tér 3.', 8900, 'Zalaegerszeg', 'Magyarország', 2022, 'DIAK'),
+(5, 'Kiss', 'Balázs', 'kiss.balazs@outlook.com', '36205556677', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '2001-11-05', 'Ady Endre utca 14.', 8800, 'Nagykanizsa', 'Magyarország', 2020, 'DIAK'),
+(6, 'Horváth', 'Dóra', 'horvath.dora@gmail.com', '36306667788', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '2003-01-30', 'Béke sugárút 50.', 8900, 'Zalaegerszeg', 'Magyarország', 2022, 'DIAK'),
+(7, 'Varga', 'Gábor', 'varga.gabor@yahoo.com', '36707778899', 'ba3253876aed6bc22d4a6ff53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413', '2002-08-18', 'Zrínyi Miklós utca 9.', 8900, 'Zalaegerszeg', 'Magyarország', 2021, 'DIAK');
 
 -- --------------------------------------------------------
 -- 3. OSZTÁLYOK
