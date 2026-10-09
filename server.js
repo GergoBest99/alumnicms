@@ -1,11 +1,17 @@
 const express = require('express');
 const app = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 const session = require('express-session');
 const DataModule = require("./datamodule");
+const rateLimit = require('express-rate-limit');
+
 const port = 3000;
 
 app.use(express.static('public'));
-const DM = new DataModule( {} );
+const DM = new DataModule({});
 
 app.use(session({
     secret: 'Nj!7,dtS6!V$FhJS-3MkP{$y=pFH$:nGx#YDp,96TzejVT2isjm27T:=M;iWe[er',
@@ -13,72 +19,209 @@ app.use(session({
     saveUninitialized: true
 }));
 
-async function sendJsonToFrontend (res, sql, params = []) {
-    let json_data = await DM.runQuery(sql, params);
-    res.json(json_data);
+// a header-ök kikapcsolva, hogy a szerver ne adja vissza, hogy mennyi próba van összesen, mennyi van hátra és mikor jár le az idő
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: { message: "Túl sok sikertelen bejelentkezési kísérlet. Kérjük, próbálja meg később." }
+});
+
+const registerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: { message: "Túl sok regisztrációs kísérlet történt erről a hálózatról. Kérjük, próbálja meg később." }
+});
+
+async function sendJsonToFrontend(res, sql, params = []) {
+    try 
+    {
+        const data = await DM.runQuery(sql, params);
+        res.json(data);
+    } 
+    
+    catch (err)
+    {
+        console.error("Error sending JSON to frontend:", err);
+        res.status(500).json({ message: "Adatbázis hiba: " + err.message });
+    }
 }
 
-app.listen(port, function (){ 
-    console.log(`Server listening at http://localhost:${port}`); 
-});
+function validateRegistration(data) {
+    const {
+        email, password, vezeteknev, keresztnev, telefonszam,
+        szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
+    } = data;
+    
+    if (
+        !email || !password || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim || 
+        !iranyitoszam || !varos || !orszag || !szerepkor
+    )
+    {
+        return "Minden mező kitöltése kötelező!";
+    }
+    
+    if (szerepkor !== 'diak' && szerepkor !== 'tanar')
+    {
+        return "A szerepkör csak 'diak' vagy 'tanar' lehet!";
+    }
+    
+    if (!/^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))
+    {
+        return "Érvénytelen e-mail cím! Csak kisbetűket, számokat, illetve kötőjelet, pontot vagy aláhúzást tartalmazhat.";
+    }
+    
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+    if (!passwordRegex.test(password))
+    {
+        return "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt, nagybetűt, számot és speciális karaktert!";
+    }
+    
+    const cleanPhone = String(telefonszam).replace(/\D/g, '');
+    if (cleanPhone.length !== 11 || (!cleanPhone.startsWith('06') && !cleanPhone.startsWith('36')))
+    {
+        return "A telefonszámnak 11 számjegyűnek kell lennie és '06' vagy '36'-tal kell kezdődnie!";
+    }
+    
+    const zip = Number(iranyitoszam);
+    if (!Number.isInteger(zip) || zip < 1000 || zip > 9999)
+    {
+        return "Az irányítószámnak 4 számjegyűnek kell lennie (1000–9999)!";
+    }
+    
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(szuletesiIdo) || isNaN(Date.parse(szuletesiIdo)) || new Date(szuletesiIdo) > new Date())
+    {
+        return "Érvénytelen születési idő (ÉÉÉÉ-HH-NN formátum szükséges, és nem lehet jövőbeli dátum)!";
+    }
 
-/*
-Példák:
+    if (
+        email.length > 50 || vezeteknev.length > 30 || keresztnev.length > 30 || varos.length > 30 || 
+        orszag.length > 30 || lakcim.length > 40
+    )
+    {
+        return "Egyes mezők túllépik a megengedett maximális hosszt!";
+    }
 
-app.get('/api/users', async (req, res) => {
-    const sql = 'SELECT * FROM users WHERE status = ?';
-    const params = ['active'];
-    let json_data = await DM.runQuery(sql, params);
-    res.json(json_data);
-});
-
-
-app.post('/api/users', async (req, res) => {
-    const sql = 'INSERT INTO users (name, email) VALUES (?, ?)';
-    const params = [req.body.name, req.body.email];
-    let json_data = await DM.runExecute(sql, params, req, req.session.userId);
-    res.json(json_data);
-});
- */
-
-
-/*
-Gergőnek:
-
-the salt might be automatically generated and saved into the hash, meaning the "JelszoSalt" column is not needed
-
-
-const argon2 = require('argon2');
-const crypto = require('node:crypto'); // Native Node.js module
-
-async function generatePasswordHash(password) {
-  try {
-    // 1. Manually generate a secure 16-byte random salt
-    const saltBuffer = crypto.randomBytes(16);
-
-    // 2. Pass the salt buffer into the options object
-    const secureHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-      memoryCost: 65536,  // 64 MB
-      timeCost: 3,        // 3 passes
-      parallelism: 4,
-      salt: saltBuffer    // <--- Overriding with your custom salt
-    });
-
-    // 3. Return an object containing both the salt (as hex) and the final hash string
-    return {
-      salt: saltBuffer.toString('hex'),
-      hash: secureHash
-    };
-  }
-  
-  catch (err)
-  {
-    console.error("Hashing failed:", err);
-    throw err;
-  }
+    // minden rendben
+    return null;
 }
 
-// Usage Example:
-// generatePasswordHash("userPassword123").then(result => console.log(result));
- */
+app.post('/api/auth/register', registerLimiter, async (req, res) => {
+    const isValidationError = validateRegistration(req.body || {});
+    if (isValidationError) {
+        return res.status(400).json({
+            message: isValidationError
+        });
+    }
+
+    const {
+        email, password, vezeteknev, keresztnev, telefonszam, szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
+    } = req.body;
+
+    const cleanPhone = String(telefonszam).replace(/\D/g, '');
+
+    try {
+        const { rows } = await DM.runQuery('SELECT Id FROM szemely WHERE Email = ?', [email]);
+        if (rows.length > 0) {
+            return res.status(409).json({
+                message: "Ez az email cím már regisztrálva van!"
+            });
+        }
+        
+        const hash = await DataModule.generatePasswordHash(password);
+        
+        const sql = `
+            INSERT INTO szemely (
+                Aktiv, Szerepkor, Vezeteknev, Keresztnev, Email,
+                Telefonszam, Jelszo, SzuletesiIdo, Lakcim, Iranyitoszam,
+                Varos, Orszag, VegzesEve, ProfilkepId, SzakId, OsztalyId
+            ) VALUES (
+                         0, ?, ?, ?, ?,
+                         ?, ?, ?, ?, ?,
+                         ?, ?, NULL, 0, NULL, NULL
+                     )
+        `;
+
+        const params = [
+            szerepkor,
+            vezeteknev,
+            keresztnev,
+            email,
+            cleanPhone,
+            hash,
+            szuletesiIdo,
+            lakcim,
+            iranyitoszam,
+            varos,
+            orszag
+        ];
+
+        await DM.runExecute(sql, params, req);
+
+        res.status(201).json({
+            message: "Sikeres regisztráció! A fiók jóváhagyásra vár.",
+            email: email
+        });
+
+    } catch (err) {
+        console.error("Registration error:", err);
+        res.status(500).json({ message: "Szerverhiba történt a regisztráció során." });
+    }
+});
+
+app.post('/api/auth/login', loginLimiter, async (req, res) => {
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+        return res.status(400).json({
+            valid: false,
+            message: "Email és jelszó szükséges!"
+        });
+    }
+
+    try {
+        const { rows } = await DM.runQuery(
+            'SELECT Id, Jelszo, Aktiv, Szerepkor FROM szemely WHERE Email = ?', [email]
+        );
+        const user = rows?.[0];
+
+        const isValidUser = user && await DataModule.verifyPassword(user.Jelszo, password);
+
+        if (!isValidUser) {
+            return res.status(401).json({
+                valid: false,
+                message: "Hibás email cím vagy jelszó!"
+            });
+        }
+
+        if (user.Aktiv !== 1) {
+            return res.status(403).json({
+                valid: false,
+                message: "A fiók még nem aktív. Kérjük, várja meg az adminisztrátori jóváhagyást!"
+            });
+        }
+
+        req.session.userId = user.Id;
+        req.session.role = user.Szerepkor;
+
+        res.json({
+            valid: true,
+            message: "Sikeres bejelentkezés!",
+            role: user.Szerepkor
+        });
+
+    } 
+    
+    catch (err)
+    {
+        console.error("Login error:", err);
+        res.status(500).json({ valid: false, message: "Szerverhiba: " + err.message });
+    }
+});
+
+app.listen(port, function () {
+    console.log(`Server listening at http://localhost:${port}`);
+});

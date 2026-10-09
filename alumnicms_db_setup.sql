@@ -1,8 +1,8 @@
 -- --------------------------------------------------------
 -- Gazdagép:                     127.0.0.1
--- Szerver verzió:               12.3.2-MariaDB - MariaDB Server
+-- Szerver verzió:               12.1.2-MariaDB - MariaDB Server
 -- Szerver OS:                   Win64
--- HeidiSQL Verzió:              12.18.0.7304
+-- HeidiSQL Verzió:              12.13.0.7147
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `naplo` (
   `Sql` varchar(1000) DEFAULT NULL,
   `DatumIdo` datetime DEFAULT NULL,
   PRIMARY KEY (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
@@ -88,7 +88,6 @@ CREATE TABLE IF NOT EXISTS `szemely` (
   `Email` varchar(50) DEFAULT NULL,
   `Telefonszam` bigint(20) DEFAULT NULL,
   `Jelszo` varchar(128) DEFAULT NULL,
-  `JelszoSalt` varchar(16) DEFAULT NULL,
   `SzuletesiIdo` date DEFAULT NULL,
   `Lakcim` varchar(40) DEFAULT NULL,
   `Iranyitoszam` int(11) DEFAULT NULL,
@@ -103,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `szemely` (
   KEY `OsztalyId` (`OsztalyId`),
   CONSTRAINT `fk_szemely_osztalyok` FOREIGN KEY (`OsztalyId`) REFERENCES `osztalyok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_szemely_szakok` FOREIGN KEY (`SzakId`) REFERENCES `szakok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
