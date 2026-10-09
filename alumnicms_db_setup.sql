@@ -47,29 +47,24 @@ CREATE TABLE IF NOT EXISTS `naplo` (
 -- Struktúra mentése tábla alumnicms. osztalyok
 CREATE TABLE IF NOT EXISTS `osztalyok` (
   `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `VegzesiIdo` year(4) DEFAULT NULL,
+  `VegzesEve` year(4) DEFAULT NULL,
   `TanarId` int(11) DEFAULT NULL,
-  PRIMARY KEY (`Id`)
+  PRIMARY KEY (`Id`),
+  KEY `fk_osztalyok_szemely` (`TanarId`),
+  CONSTRAINT `fk_osztalyok_szemely` FOREIGN KEY (`TanarId`) REFERENCES `szemely` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-
--- Az adatok exportálása nem lett kiválasztva.
-
--- Struktúra mentése tábla alumnicms. osztalytartozas
-CREATE TABLE IF NOT EXISTS `osztalytartozas` (
-  `DiakId` int(11) DEFAULT NULL,
-  `OsztalyId` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
 -- Struktúra mentése tábla alumnicms. privatadatok
 CREATE TABLE IF NOT EXISTS `privatadatok` (
-  `FelhasznaloId` int(11) DEFAULT NULL,
-  `Email` tinyint(1) DEFAULT NULL,
-  `Telefonszam` tinyint(1) DEFAULT NULL,
-  `Lakcim` tinyint(1) DEFAULT NULL,
-  `Iranyitoszam` tinyint(1) DEFAULT NULL,
-  `Varos` tinyint(1) DEFAULT NULL
+  `FelhasznaloId` int(11) NOT NULL,
+  `EmailPublikus` tinyint(1) DEFAULT NULL,
+  `TelefonszamPublikus` tinyint(1) DEFAULT NULL,
+  `LakcimPublikus` tinyint(1) DEFAULT NULL,
+  `IranyitoszamPublikus` tinyint(1) DEFAULT NULL,
+  `VarosPublikus` tinyint(1) DEFAULT NULL,
+  PRIMARY KEY (`FelhasznaloId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
@@ -83,17 +78,11 @@ CREATE TABLE IF NOT EXISTS `szakok` (
 
 -- Az adatok exportálása nem lett kiválasztva.
 
--- Struktúra mentése tábla alumnicms. szaktanulok
-CREATE TABLE IF NOT EXISTS `szaktanulok` (
-  `DiakId` int(11) DEFAULT NULL,
-  `SzakId` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-
--- Az adatok exportálása nem lett kiválasztva.
-
 -- Struktúra mentése tábla alumnicms. szemely
 CREATE TABLE IF NOT EXISTS `szemely` (
   `Id` int(11) NOT NULL AUTO_INCREMENT,
+  `Aktiv` tinyint(1) DEFAULT NULL,
+  `Szerepkor` varchar(5) DEFAULT NULL,
   `Keresztnev` varchar(30) DEFAULT NULL,
   `Vezeteknev` varchar(30) DEFAULT NULL,
   `Email` varchar(50) DEFAULT NULL,
@@ -106,8 +95,14 @@ CREATE TABLE IF NOT EXISTS `szemely` (
   `Varos` varchar(30) DEFAULT NULL,
   `Orszag` varchar(30) DEFAULT NULL,
   `VegzesEve` year(4) DEFAULT NULL,
-  `Szerepkor` varchar(5) DEFAULT NULL,
-  PRIMARY KEY (`Id`)
+  `ProfilkepId` int(11) DEFAULT NULL,
+  `SzakId` int(11) DEFAULT NULL,
+  `OsztalyId` int(11) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `SzakId` (`SzakId`),
+  KEY `OsztalyId` (`OsztalyId`),
+  CONSTRAINT `fk_szemely_osztalyok` FOREIGN KEY (`OsztalyId`) REFERENCES `osztalyok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_szemely_szakok` FOREIGN KEY (`SzakId`) REFERENCES `szakok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
