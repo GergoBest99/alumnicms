@@ -21,3 +21,8 @@ function registratonTypeSwitcher() {
         diakFields.querySelectorAll("input, select").forEach(el => el.disabled = true);
     });
 }
+
+// TODO: Implement fillSzakNeveSelect
+function fillSzakNeveSelect() {
+    
+}
