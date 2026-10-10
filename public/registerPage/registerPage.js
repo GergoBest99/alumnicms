@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
+    registratonTypeSwitcher();
+});
+
+function registratonTypeSwitcher() {
     const diakButton = document.getElementById("diakButton");
     const tanarButton = document.getElementById("tanarButton");
     const diakFields = document.getElementById("diakFields");
@@ -16,4 +20,4 @@ document.addEventListener("DOMContentLoaded", () => {
         diakFields.classList.add("hidden");
         diakFields.querySelectorAll("input, select").forEach(el => el.disabled = true);
     });
-});
+}

@@ -38,30 +38,58 @@ body {
 }
 
 #registrationTypeButtons {
+    position: relative;
     display: flex;
-    justify-content: center;
-    margin-bottom: 20px;
-    width: auto;
+    width: fit-content;
+    margin: 0 auto 20px auto;
+    background: rgba(0, 0, 0, 0.05);
+    font-size: 1.2rem;
+    padding: 4px;
+    border-radius: 0.6em;
+}
+
+#registrationTypeButtons::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    bottom: 4px;
+    width: calc(50% - 4px);
+    background: var(--branding-color);
+    border-radius: 0.6em;
+    z-index: 1;
+    transition: transform 0.25s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+#registrationTypeButtons:has(#tanarButton.selectedRegistrationType)::before {
+    transform: translateX(100%);
 }
 
 #registrationTypeButtons button {
-    font-size: 1rem;
-    padding: 0.45em 1em;
+    position: relative;
+    z-index: 2;
+    font-size: inherit;
+    font-family: inherit;
+    width: 5em;
+    height: 2.25em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: none;
     border: none;
-    border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.2s ease-in-out;
+    color: #64748b;
+    transition: color 0.2s ease;
+}
+
+#registrationTypeButtons button.selectedRegistrationType {
+    color: #ffffff;
 }
 
 #registrationTypeButtons button:hover:not(.selectedRegistrationType) {
-     background-color: rgba(0, 0, 0, 0.075);
- }
-
-#registrationTypeButtons .selectedRegistrationType {
-    color: white;
-    background: var(--branding-color);
+    color: #0f172a;
 }
+
 
 #formFields {
     display: flex;
@@ -195,7 +223,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @media (min-width: 1250px) {
-    #registrationTypeButtons button {
+    #registrationTypeButtons {
         font-size: calc(1.2rem * 1.25);
     }
     
