@@ -13,7 +13,7 @@ body {
 }
 
 
-#registerForm {
+#loginForm {
     padding: 2rem;
     background: var(--bg);
     border-radius: 16px;
@@ -195,10 +195,6 @@ body {
 }
 
 @media (min-width: 500px) {
-    #registrationTypeButtons button {
-        font-size: calc(1.2rem * 1.25);
-    }
-    
     #formHeader,
     #formFooter button {
         font-size: calc(1rem * 1.25);
