@@ -1,0 +1,219 @@
+body {
+    background-color: #f8fafc;
+}
+
+#container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 75px 0;
+    background-image: radial-gradient(#e2e8f0 1.6px, transparent 1.6px);
+    background-size: 24px 24px;
+}
+
+
+.formRow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#registerForm {
+    max-width: 90vw;
+    padding: 2rem;
+    background: var(--bg);
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.075),
+            0 20px 25px -5px rgba(0, 0, 0, 0.12),
+            0 10px 10px -5px rgba(0, 0, 0, 0.03);
+}
+
+
+#formHeader {
+    font-size: 1rem;
+    text-align: center;
+}
+
+#registrationTypeButtons {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    width: auto;
+}
+
+#registrationTypeButtons button {
+    font-size: 1rem;
+    padding: 0.45em 1em;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+#registrationTypeButtons button:hover:not(.selectedRegistrationType) {
+     background-color: rgba(0, 0, 0, 0.075);
+ }
+
+#registrationTypeButtons .selectedRegistrationType {
+    color: white;
+    background: var(--branding-color);
+}
+
+#formFields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#diakFields {
+    max-height: 125px; /* azért van ennyi, hogy biztosan beleférjen*/
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.2s ease-in-out, opacity 0.2s ease-in-out, margin-top 0.2s ease-in-out;
+}
+
+#diakFields.hidden {
+    max-height: 0;
+    opacity: 0;
+    margin-top: -10px; /* 10px-es flex gap-et kiveszi */
+    pointer-events: none;
+}
+
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.formGroup label {
+    font-size: 0.9rem;
+}
+
+.formGroup input,
+.formGroup select {
+    font-size: 0.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.5em;
+    padding: 0.4em 0.6em;
+    box-shadow: 0 0 4px 4px rgba(0, 0, 0, 0.03);
+    outline: none;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+    border-color: var(--branding-color);
+    box-shadow: 0 0 6px 4px var(--branding-color-transparent);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    padding: 4px;
+}
+
+
+#formFooter {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+#formFooter button {
+    font-size: 1.2rem;
+    padding: 0.4em 2.5em;
+    max-width: 100%;
+    margin-top: 30px;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    background: var(--branding-color);
+    color: white;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease, filter 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+#formFooter button:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.95);
+    box-shadow: 0 6px 16px var(--branding-color-transparent);
+}
+
+#formFooter button:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+#formFooter p {
+    font-size: 0.75rem;
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+#formFooter a {
+    position: relative;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: bold;
+    transition: color 0.15s ease;
+}
+
+#formFooter a::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: -2px;
+    left: 0;
+    background-color: var(--branding-color);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.15s ease-in-out;
+}
+
+#formFooter a:hover {
+    color: var(--branding-color);
+}
+
+#formFooter a:hover::after {
+    transform: scaleX(1);
+}
+
+
+@media (min-width: 790px) {
+    .formRow {
+        flex-direction: row;
+    }
+
+    .formRow .formGroup {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1250px) {
+    #registrationTypeButtons button {
+        font-size: calc(1.2rem * 1.25);
+    }
+    
+    #formHeader,
+    #formFooter button {
+        font-size: calc(1rem * 1.25);
+    }
+
+    .formGroup label {
+        font-size: calc(0.9rem * 1.25);
+    }
+
+    .formGroup input,
+    .formGroup select {
+        font-size: calc(0.85rem * 1.25);
+    }
+
+    #formFooter p {
+        font-size: calc(0.75rem * 1.25);
+    }
+}

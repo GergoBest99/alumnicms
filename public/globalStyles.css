@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    /* Colors */
+    --bg: #FFFFFF;
+    --text: #000000;
+    --branding-color: #12CC8E;
+    --branding-color-transparent: rgba(18, 204, 142, 0.2);
+    --scrollbar-thumb: #949494;
+    --scrollbar-thumb-hover: #6B6B6B;
+    --scrollbar-border-radius: 16px;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 0;
+    margin: 0;
+    user-select: none;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--scrollbar-border-radius);
+    border: 3px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    border-width: 2px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}

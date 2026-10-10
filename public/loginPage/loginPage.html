@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bejelentkezés</title>
+    <link rel="stylesheet" href="../globalStyles.css">
+    <link rel="stylesheet" href="loginPage.css">
+    <script src="loginPage.js"></script>
+</head>
+<body>
+<div id="container">
+    <main>
+        <div id="registerForm">
+            <div id="formHeader">
+                <h2>Bejelentkezés</h2>
+            </div>
+
+            <div id="formFields">
+                <div class="formGroup">
+                    <label for="emailField">E-mail cím</label>
+                    <input type="email" id="emailField" name="email" required>
+                </div>
+                <div class="formGroup">
+                    <label for="jelszoField">Jelszó</label>
+                    <input type="password" id="jelszoField" name="jelszo" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="formActions">
+                <label class="rememberMe">
+                    <input type="checkbox" id="rememberMeField" name="rememberMe">
+                    <span>Emlékezzen rám</span>
+                </label>
+                <a href="" class="forgotPasswordLink">Elfelejtett jelszó?</a>
+            </div>
+
+            <div id="formFooter">
+                <button type="submit">Bejelentkezés</button>
+                <p>Még nincs fiókja? <a href="../registerPage/registerPage.html">Regisztráljon!</a></p>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regisztráció</title>
+    <link rel="stylesheet" href="../globalStyles.css">
+    <link rel="stylesheet" href="registerPage.css">
+    <script src="registerPage.js"></script>
+</head>
+<body>
+    <div id="container">
+        <main>
+            <div id="registerForm">
+                <div id="formHeader">
+                    <h2>Regisztráció</h2>
+                </div>
+                
+                <div id="registrationTypeButtons">
+                    <button type="button" id="diakButton" class="selectedRegistrationType">Diák</button>
+                    <button type="button" id="tanarButton">Tanár</button>
+                </div>
+                
+                <div id="formFields">
+                    <div class="formRow">
+                        <div class="formGroup">
+                            <label for="vezeteknevField">Vezetéknév</label>
+                            <input type="text" id="vezeteknevField" name="vezeteknev" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="keresztnevField">Keresztnév</label>
+                            <input type="text" id="keresztnevField" name="keresztnev" required>
+                        </div>
+                    </div>
+                    
+                    <div class="formRow">
+                        <div class="formGroup">
+                            <label for="emailField">E-mail cím</label>
+                            <input type="email" id="emailField" name="email" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="telefonszamField">Telefonszám</label>
+                            <input type="tel" id="telefonszamField" name="telefonszam" required>
+                        </div>
+                    </div>
+                    
+                    <div class="formRow">
+                        <div class="formGroup">
+                            <label for="jelszoField">Jelszó</label>
+                            <input type="password" id="jelszoField" name="jelszo" placeholder="••••••••" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="szuletesiIdoField">Születési idő</label>
+                            <input type="date" id="szuletesiIdoField" name="szuletesiIdo" required>
+                        </div>
+                    </div>
+
+                    <div class="formRow">
+                        <div class="formGroup">
+                            <label for="lakcimField">Lakcím (utca, házszám)</label>
+                            <input type="text" id="lakcimField" name="lakcim" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="iranyitoszamField">Irányítószám</label>
+                            <input type="number" id="iranyitoszamField" name="iranyitoszam" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="varosField">Város</label>
+                            <input type="text" id="varosField" name="varos" required>
+                        </div>
+                        <div class="formGroup">
+                            <label for="orszagField">Ország</label>
+                            <input type="text" id="orszagField" name="orszag" required>
+                        </div>
+                    </div>
+                    <div class="formRow" id="diakFields">
+                        <div class="formGroup">
+                            <label for="szakNeveField">Szak neve</label>
+                            <select id="szakNeveField" name="szakNeve" required></select>
+                        </div>
+                        <div class="formGroup">
+                            <label for="vegzesEveField">Végzés éve</label>
+                            <input type="number" id="vegzesEveField" name="vegzesEve" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="formFooter">
+                    <button type="submit">Regisztráció</button>
+                    <p>Van már fiókja? <a href="../loginPage/loginPage.html">Jelentkezzen be!</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
