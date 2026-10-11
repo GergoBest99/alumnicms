@@ -118,7 +118,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
     }
 
     const {
-        email, password, vezeteknev, keresztnev, telefonszam, szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
+        email, jelszo, vezeteknev, keresztnev, telefonszam, szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
     } = req.body;
 
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
@@ -131,7 +131,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             });
         }
         
-        const hash = await DataModule.generatePasswordHash(password);
+        const passwordHash = await DataModule.generatePasswordHash(jelszo);
         
         const sql = `
             INSERT INTO szemely (
@@ -151,7 +151,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             keresztnev,
             email,
             cleanPhone,
-            hash,
+            passwordHash,
             szuletesiIdo,
             lakcim,
             iranyitoszam,
@@ -173,9 +173,9 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
 });
 
 app.post('/api/auth/login', loginLimiter, async (req, res) => {
-    const { email, password } = req.body || {};
+    const { email, jelszo } = req.body || {};
 
-    if (!email || !password) {
+    if (!email || !jelszo) {
         return res.status(400).json({
             valid: false,
             message: "Email és jelszó szükséges!"
@@ -188,7 +188,7 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
         );
         const user = rows?.[0];
 
-        const isValidUser = user && await DataModule.verifyPassword(user.Jelszo, password);
+        const isValidUser = user && await DataModule.verifyPassword(user.Jelszo, jelszo);
 
         if (!isValidUser) {
             return res.status(401).json({

@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-    registratonTypeSwitcher();
+    initRoleSwitcher();
 });
 
-function registratonTypeSwitcher() {
+function initRoleSwitcher() {
     const diakButton = document.getElementById("diakButton");
     const tanarButton = document.getElementById("tanarButton");
     const diakFields = document.getElementById("diakFields");
@@ -22,7 +22,7 @@ function registratonTypeSwitcher() {
     });
 }
 
-// TODO: Implement fillSzakNeveSelect
-function fillSzakNeveSelect() {
+// TODO: Implement initSzakNeveSelect
+function initSzakNeveSelect() {
     
 }
