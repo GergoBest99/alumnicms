@@ -56,7 +56,7 @@ class DataModule {
             const [result] = await this.pool.execute(sql, params);
             
             const logSql = `INSERT INTO naplo (FelhasznaloId, Url, \`Sql\`, DatumIdo) VALUES (?, ?, ?, NOW())`;
-            await this.pool.execute(logSql, [String(user), clientUrl, cleanSql.substring(0, 250)]);
+            await this.pool.execute(logSql, [String(user), clientUrl, cleanSql.substring(0, 1000)]);
 
             return {
                 message: "ok",
