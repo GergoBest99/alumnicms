@@ -46,8 +46,8 @@ class DataModule {
     }
 
     async runExecute(sql, params = [], req = null, loggedInUserId = null) {
-        const user = loggedInUserId || req?.session?.userId || "- no login -";
-        const clientIp = req?.socket?.remoteAddress || req?.ip || "unknown";
+        const user = loggedInUserId || req?.session?.userId || "Not Logged In";
+        const clientIp = req?.socket?.remoteAddress || req?.ip || "Unkown IP";
         const clientUrl = req?.originalUrl || req?.url || clientIp;
 
         try {
@@ -78,9 +78,7 @@ class DataModule {
     static async verifyPassword(hash, plainPassword) {
         try {
             return await argon2.verify(hash, plainPassword);
-        } 
-        
-        catch (err) {
+        } catch (err) {
             console.error("Verification error:", err);
             return false;
         }
