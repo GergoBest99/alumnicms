@@ -63,7 +63,8 @@ function initRegistrationFunctionality() {
            varos: document.getElementById("varosField").value.trim(),
            orszag: document.getElementById("orszagField").value.trim(),
            szerepkor: szerepkor,
-           vegzesEve: document.getElementById("vegzesEveField").value.trim(),
+           vegzesEve: isDiak ? document.getElementById("vegzesEveField").value.trim() : null,
+           szakId: isDiak ? document.getElementById("szakNeveField").value.trim() : null,
        }
        
        submitButton.disabled = true;
