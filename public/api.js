@@ -1,6 +1,5 @@
 async function apiPost(url, body = {}) {
-    try 
-    {
+    try {
         const response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json"} ,
@@ -16,8 +15,7 @@ async function apiPost(url, body = {}) {
         };
     }
     
-    catch (err)
-    {
+    catch (err) {
         console.error(`API error on POST, URL: ${url}:`, err);
         return {
             ok: false,
@@ -28,8 +26,7 @@ async function apiPost(url, body = {}) {
 }
 
 async function apiGet(url) {
-    try
-    {
+    try {
         const response = await fetch(url, {
             method: "GET",
             headers: { "Accept": "application/json" }
@@ -44,8 +41,7 @@ async function apiGet(url) {
         };
     } 
     
-    catch (err)
-    {
+    catch (err) {
         console.error(`API error on GET, URL ${url}:`, err);
         return {
             ok: false,
