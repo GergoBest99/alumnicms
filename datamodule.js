@@ -50,11 +50,13 @@ class DataModule {
         const clientIp = req?.socket?.remoteAddress || req?.ip || "Unknown IP";
         const clientUrl = req?.originalUrl || req?.url || clientIp;
 
+        const cleanSql = sql.replace(/\s+/g, ' ').trim();
+
         try {
             const [result] = await this.pool.execute(sql, params);
             
             const logSql = `INSERT INTO naplo (FelhasznaloId, Url, \`Sql\`, DatumIdo) VALUES (?, ?, ?, NOW())`;
-            await this.pool.execute(logSql, [String(user), clientUrl, sql.substring(0, 250)]);
+            await this.pool.execute(logSql, [String(user), clientUrl, cleanSql.substring(0, 250)]);
 
             return {
                 message: "ok",
