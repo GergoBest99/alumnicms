@@ -37,14 +37,10 @@ const registerLimiter = rateLimit({
 });
 
 async function sendJsonToFrontend(res, sql, params = []) {
-    try 
-    {
+    try {
         const data = await DM.runQuery(sql, params);
         res.json(data);
-    } 
-    
-    catch (err)
-    {
+    } catch (err) {
         console.error("Error sending JSON to frontend:", err);
         res.status(500).json({ message: "Adatbázis hiba: " + err.message });
     }
@@ -52,56 +48,48 @@ async function sendJsonToFrontend(res, sql, params = []) {
 
 function validateRegistration(data) {
     const {
-        email, password, vezeteknev, keresztnev, telefonszam,
+        email, jelszo, vezeteknev, keresztnev, telefonszam,
         szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
     } = data;
     
     if (
-        !email || !password || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim || 
+        !email || !jelszo || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim || 
         !iranyitoszam || !varos || !orszag || !szerepkor
-    )
-    {
+    ) {
         return "Minden mező kitöltése kötelező!";
     }
     
-    if (szerepkor !== 'diak' && szerepkor !== 'tanar')
-    {
+    if (szerepkor !== 'diak' && szerepkor !== 'tanar') {
         return "A szerepkör csak 'diak' vagy 'tanar' lehet!";
     }
     
-    if (!/^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))
-    {
+    if (!/^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
         return "Érvénytelen e-mail cím! Csak kisbetűket, számokat, illetve kötőjelet, pontot vagy aláhúzást tartalmazhat.";
     }
     
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
-    if (!passwordRegex.test(password))
-    {
+    const jelszoRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+    if (!jelszoRegex.test(jelszo)) {
         return "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt, nagybetűt, számot és speciális karaktert!";
     }
     
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
-    if (cleanPhone.length !== 11 || (!cleanPhone.startsWith('06') && !cleanPhone.startsWith('36')))
-    {
+    if (cleanPhone.length !== 11 || (!cleanPhone.startsWith('06') && !cleanPhone.startsWith('36'))) {
         return "A telefonszámnak 11 számjegyűnek kell lennie és '06' vagy '36'-tal kell kezdődnie!";
     }
     
     const zip = Number(iranyitoszam);
-    if (!Number.isInteger(zip) || zip < 1000 || zip > 9999)
-    {
+    if (!Number.isInteger(zip) || zip < 1000 || zip > 9999) {
         return "Az irányítószámnak 4 számjegyűnek kell lennie (1000–9999)!";
     }
     
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(szuletesiIdo) || isNaN(Date.parse(szuletesiIdo)) || new Date(szuletesiIdo) > new Date())
-    {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(szuletesiIdo) || isNaN(Date.parse(szuletesiIdo)) || new Date(szuletesiIdo) > new Date()) {
         return "Érvénytelen születési idő (ÉÉÉÉ-HH-NN formátum szükséges, és nem lehet jövőbeli dátum)!";
     }
 
     if (
         email.length > 50 || vezeteknev.length > 30 || keresztnev.length > 30 || varos.length > 30 || 
         orszag.length > 30 || lakcim.length > 40
-    )
-    {
+    ) {
         return "Egyes mezők túllépik a megengedett maximális hosszt!";
     }
 
@@ -213,10 +201,7 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
             role: user.Szerepkor
         });
 
-    } 
-    
-    catch (err)
-    {
+    } catch (err) {
         console.error("Login error:", err);
         res.status(500).json({ valid: false, message: "Szerverhiba: " + err.message });
     }

@@ -30,8 +30,7 @@ class DataModule {
             );
             rowCount = countResult[0].db | 0;
 
-            if (rowCount > 0)
-            {
+            if (rowCount > 0) {
                 [result] = await this.pool.execute(sql, params);
             }
 
@@ -40,10 +39,7 @@ class DataModule {
                 maxcount: rowCount,
                 rows: result
             };
-        } 
-        
-        catch (err) 
-        {
+        } catch (err) {
             console.error('Sql QueryError:', err);
             throw err;
         }
@@ -64,9 +60,7 @@ class DataModule {
                 message: "ok",
                 rows: result
             };
-        } 
-        
-        catch (err) {
+        } catch (err) {
             console.error('Sql Execute Error:', err);
             throw err;
         }
@@ -82,13 +76,11 @@ class DataModule {
     }
 
     static async verifyPassword(hash, plainPassword) {
-        try
-        {
+        try {
             return await argon2.verify(hash, plainPassword);
         } 
         
-        catch (err)
-        {
+        catch (err) {
             console.error("Verification error:", err);
             return false;
         }

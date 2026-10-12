@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     initRoleSwitcher();
+    initSzakNeveSelect();
+    initRegistrationFunctionality();
 });
 
 function initRoleSwitcher() {
@@ -25,4 +27,44 @@ function initRoleSwitcher() {
 // TODO: Implement initSzakNeveSelect
 function initSzakNeveSelect() {
     
+}
+
+function initRegistrationFunctionality() {
+    const registerForm = document.getElementById("registerForm");
+    const submitButton = registerForm.querySelector('button[type="submit"]');
+    
+    registerForm.addEventListener("submit", async (e) => {
+       e.preventDefault(); // hogy ne töltsön újra az oldal amikor rányomsz
+       
+       const isDiak = document.getElementById("diakButton").classList.contains("selectedRegistrationType");
+       const szerepkor = isDiak ? "diak" : "tanar";
+       
+       const data = {
+           email: document.getElementById("emailField").value.trim(),
+           jelszo: document.getElementById("jelszoField").value.trim(),
+           vezeteknev: document.getElementById("vezeteknevField").value.trim(),
+           keresztnev: document.getElementById("keresztnevField").value.trim(),
+           telefonszam: document.getElementById("telefonszamField").value.trim(),
+           szuletesiIdo: document.getElementById("szuletesiIdoField").value.trim(),
+           lakcim: document.getElementById("lakcimField").value.trim(),
+           iranyitoszam: document.getElementById("iranyitoszamField").value.trim(),
+           varos: document.getElementById("varosField").value.trim(),
+           orszag: document.getElementById("orszagField").value.trim(),
+           szerepkor: szerepkor
+       }
+       
+       submitButton.disabled = true;
+       const response = await apiPost("/api/auth/register", data);
+       submitButton.disabled = false;
+
+        if (response.ok) {
+            // TODO: Make registering redirect to where it should
+            alert("Egyelőre debug üzenet: Regisztráció sikeres!");
+            // window.location.href = "/";
+        } else {
+            // TODO: Remove the alerts in register and actually make an error message (just a simple text) 
+            //  pop up below the fields or above the button
+            alert(response.data.message);
+        }
+    });
 }

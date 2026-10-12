@@ -12,7 +12,7 @@
 <body>
     <div id="container">
         <main>
-            <div id="registerForm">
+            <form id="registerForm">
                 <div id="formHeader">
                     <h2>Regisztráció</h2>
                 </div>
@@ -22,7 +22,7 @@
                     <button type="button" id="tanarButton">Tanár</button>
                 </div>
                 
-                <form id="formFields">
+                <div id="formFields">
                     <div class="formRow">
                         <div class="formGroup">
                             <label for="vezeteknevField">Vezetéknév</label>
@@ -77,20 +77,23 @@
                     <div class="formRow" id="diakFields">
                         <div class="formGroup">
                             <label for="szakNeveField">Szak neve</label>
-                            <select id="szakNeveField" name="szakNeve" required></select>
+                            <select id="szakNeveField" name="szakNeve" required>
+                                <!-- TODO: Remove this testing option after making the filling work -->
+                                <option value="eroszak">Erőszak</option>
+                            </select>
                         </div>
                         <div class="formGroup">
                             <label for="vegzesEveField">Végzés éve</label>
                             <input type="number" id="vegzesEveField" name="vegzesEve" required>
                         </div>
                     </div>
-                </form>
+                </div>
                 
                 <div id="formFooter">
                     <button type="submit">Regisztráció</button>
                     <p>Van már fiókja? <a href="../loginPage/loginPage.html">Jelentkezzen be!</a></p>
                 </div>
-            </div>
+            </form>
         </main>
     </div>
 </body>
