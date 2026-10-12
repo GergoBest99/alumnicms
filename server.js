@@ -203,7 +203,10 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
 
     } catch (err) {
         console.error("Login error:", err);
-        res.status(500).json({ valid: false, message: "Szerverhiba: " + err.message });
+        res.status(500).json({
+            valid: false,
+            message: "Szerverhiba: " + err.message
+        });
     }
 });
 
@@ -213,7 +216,9 @@ app.get('/api/get/szakok', async (req, res) => {
         res.json({ rows });
     } catch (err) {
         console.error("Hiba a szakok lekérésekor:", err);
-        res.status(500).json({ message: "Nem sikerült betölteni a szakokat." });
+        res.status(500).json({
+            message: "Nem sikerült betölteni a szakokat."
+        });
     }
 });
 
