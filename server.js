@@ -207,6 +207,16 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
     }
 });
 
+app.get('/api/get/szakok', async (req, res) => {
+    try {
+        const { rows } = await DM.runQuery('SELECT Id, Nev FROM szakok ORDER BY Nev ASC');
+        res.json({ rows });
+    } catch (err) {
+        console.error("Hiba a szakok lekérésekor:", err);
+        res.status(500).json({ message: "Nem sikerült betölteni a szakokat." });
+    }
+});
+
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
 });

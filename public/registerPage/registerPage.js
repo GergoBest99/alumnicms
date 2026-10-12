@@ -24,9 +24,21 @@ function initRoleSwitcher() {
     });
 }
 
-// TODO: Implement initSzakNeveSelect
-function initSzakNeveSelect() {
-    
+async function initSzakNeveSelect() {
+    const szakNeveSelect = document.getElementById("szakNeveField");
+
+    const response = await apiGet("/api/get/szakok");
+
+    if (response.ok && response.data.rows) {
+        response.data.rows.forEach(szak => {
+            const option = document.createElement("option");
+            option.value = szak.Id;
+            option.textContent = szak.Nev;
+            szakNeveSelect.appendChild(option);
+        });
+    } else {
+        console.error("Nem sikerült betölteni a szakokat.");
+    }
 }
 
 function initRegistrationFunctionality() {
