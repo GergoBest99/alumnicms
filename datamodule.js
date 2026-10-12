@@ -47,7 +47,7 @@ class DataModule {
 
     async runExecute(sql, params = [], req = null, loggedInUserId = null) {
         const user = loggedInUserId || req?.session?.userId || "Not Logged In";
-        const clientIp = req?.socket?.remoteAddress || req?.ip || "Unkown IP";
+        const clientIp = req?.socket?.remoteAddress || req?.ip || "Unknown IP";
         const clientUrl = req?.originalUrl || req?.url || clientIp;
 
         try {
