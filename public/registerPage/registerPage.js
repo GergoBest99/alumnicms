@@ -62,7 +62,8 @@ function initRegistrationFunctionality() {
            iranyitoszam: document.getElementById("iranyitoszamField").value.trim(),
            varos: document.getElementById("varosField").value.trim(),
            orszag: document.getElementById("orszagField").value.trim(),
-           szerepkor: szerepkor
+           szerepkor: szerepkor,
+           vegzesEve: document.getElementById("vegzesEveField").value.trim(),
        }
        
        submitButton.disabled = true;

@@ -106,7 +106,8 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
     }
 
     const {
-        email, jelszo, vezeteknev, keresztnev, telefonszam, szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
+        email, jelszo, vezeteknev, keresztnev, telefonszam, szuletesiIdo,
+        lakcim, iranyitoszam, varos, orszag, szerepkor, vegzesEve
     } = req.body;
 
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
@@ -129,7 +130,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             ) VALUES (
                          0, ?, ?, ?, ?,
                          ?, ?, ?, ?, ?,
-                         ?, ?, NULL, 0, NULL, NULL
+                         ?, ?, ?, 0, NULL, NULL
                      )
         `;
 
@@ -144,7 +145,8 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             lakcim,
             iranyitoszam,
             varos,
-            orszag
+            orszag,
+            vegzesEve
         ];
 
         await DM.runExecute(sql, params, req);
