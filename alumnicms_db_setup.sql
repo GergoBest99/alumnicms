@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `cikkek` (
   `KozzetetelDatum` date DEFAULT NULL,
   `FelhasznaloId` int(11) DEFAULT NULL,
   PRIMARY KEY (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `naplo` (
   `Sql` varchar(1000) DEFAULT NULL,
   `DatumIdo` datetime DEFAULT NULL,
   PRIMARY KEY (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `osztalyok` (
   PRIMARY KEY (`Id`),
   KEY `fk_osztalyok_szemely` (`TanarId`),
   CONSTRAINT `fk_osztalyok_szemely` FOREIGN KEY (`TanarId`) REFERENCES `szemely` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS `szakok` (
   `Id` int(11) NOT NULL AUTO_INCREMENT,
   `Nev` varchar(128) DEFAULT NULL,
   PRIMARY KEY (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `szemely` (
   KEY `OsztalyId` (`OsztalyId`),
   CONSTRAINT `fk_szemely_osztalyok` FOREIGN KEY (`OsztalyId`) REFERENCES `osztalyok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_szemely_szakok` FOREIGN KEY (`SzakId`) REFERENCES `szakok` (`Id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Az adatok exportálása nem lett kiválasztva.
 
