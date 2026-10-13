@@ -76,9 +76,8 @@ function initRegistrationFunctionality() {
             alert("Egyelőre debug üzenet: Regisztráció sikeres!");
             // window.location.href = "/";
         } else {
-            // TODO: Remove the alerts in register and actually make an error message (just a simple text) 
-            //  pop up below the fields or above the button
-            alert(response.data.message);
+            const errorText = document.getElementById("errorText");
+            errorText.textContent = response.data.message;
         }
     });
 }

@@ -23,9 +23,8 @@ function initLoginFunctionality() {
             alert("Egyelőre debug üzenet: Bejelentkezés sikeres!");
             // window.location.href = "/";
         } else {
-            // TODO: Remove the alerts in login and actually make an error message (just a simple text) 
-            //  pop up below the fields or above the button
-            alert(response.data.message);
+            const errorText = document.getElementById("errorText");
+            errorText.textContent = response.data.message;
         }
     });
 }
