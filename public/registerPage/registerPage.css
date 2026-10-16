@@ -232,12 +232,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @media (min-width: 1250px) {
-    #registrationTypeButtons {
+    #registrationTypeButtons,
+    #formFooter button {
         font-size: calc(1.2rem * 1.25);
     }
     
-    #formHeader,
-    #formFooter button {
+    #formHeader {
         font-size: calc(1rem * 1.25);
     }
 

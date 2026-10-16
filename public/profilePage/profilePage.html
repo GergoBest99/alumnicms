@@ -10,6 +10,84 @@
     <script src="profilePage.js"></script>
 </head>
 <body>
+    <div id="container">
+        <main>
+            <div id="profile">
+                <!-- TODO: Remove the placeholder (of course make the actual selected picture) and make the pfp modifiable -->
+                <img id="profilePic" src="https://api.dicebear.com/7.x/bottts/svg?seed=avatar" alt="Profile Picture">
+                
+                <form id="profileInfoForm">
+                    <div class="formGroup">
+                        <label for="vezeteknevField">Vezetéknév</label>
+                        <input type="text" id="vezeteknevField" name="vezeteknev" readonly>
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="keresztnevField">Keresztnév</label>
+                        <input type="text" id="keresztnevField" name="keresztnev" readonly>
+                    </div>
 
+                    <div class="formGroup">
+                        <label for="emailField">E-mail cím</label>
+                        <input type="email" id="emailField" name="email">
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="telefonszamField">Telefonszám</label>
+                        <input type="tel" id="telefonszamField" name="telefonszam">
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="szuletesiIdoField">Születési idő</label>
+                        <input type="date" id="szuletesiIdoField" name="szuletesiIdo">
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="lakcimField">Lakcím (utca, házszám)</label>
+                        <input type="text" id="lakcimField" name="lakcim">
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="iranyitoszamField">Irányítószám</label>
+                        <input type="number" id="iranyitoszamField" name="iranyitoszam">
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="varosField">Város</label>
+                        <input type="text" id="varosField" name="varos">
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="orszagField">Ország</label>
+                        <input type="text" id="orszagField" name="orszag">
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="szakNeveField">Szak neve</label>
+                        <input id="szakNeveField" name="szakNeve" readonly>
+                    </div>
+                    
+                    <div class="formGroup">
+                        <label for="vegzesEveField">Végzés éve</label>
+                        <input type="number" id="vegzesEveField" name="vegzesEve" readonly>
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="jelszoField">Jelszó</label>
+                        <input type="password" id="jelszoField" name="jelszo" placeholder="Hagyja üresen a megtartáshoz">
+                    </div>
+
+                    <div class="formGroup hidden" id="jelszoUjraGroup">
+                        <label for="jelszoUjraField">Jelszó ismétlése</label>
+                        <input type="password" id="jelszoUjraField" name="jelszoUjra" placeholder="Ismételje meg az új jelszót">
+                    </div>
+
+                    <p id="errorText"></p>
+                
+                    <button type="submit">Módosítások mentése</button>
+                </form>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
