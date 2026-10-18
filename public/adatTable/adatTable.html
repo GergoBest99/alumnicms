@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felhasználók</title>
+    <link rel="stylesheet" href="../globalStyles.css">
+    <link rel="stylesheet" href="adatTable.css">
+    <script src="../api.js"></script>
+    <script src="adatTable.js" defer></script>
+</head>
+<body>
+<div id="container">
+    <main>
+        <div id="tableCard">
+            <!-- Fejléc: keresőmező -->
+            <div id="tableHeader">
+                <div class="searchWrapper">
+                    <input type="text" id="searchInput" placeholder="Keresés név alapján">
+                </div>
+            </div>
+
+            <!-- Adattáblázat container (vízszintesen görgethető ha kicsi a hely) -->
+            <div class="tableWrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th class="pfpHeaderCol">Profilkép</th>
+                        <th>Név <span>↕</span></th>
+                        <th>Szak <span>↕</span></th>
+                        <th>Végzés éve <span>↕</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    <!-- Ide tölti be a javacript dinamikusan az adatokat -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Lábléc : Elemek száma és lapozás (15 limit) -->
+            <div id="tableFooter">
+                <span id="recordCount">Adatok betöltése...</span>
+                <div class="paginationControls">
+                    <button type="button" id="prevBtn" class="pageBtn">Előző</button>
+                    <span id="currentPage">1</span>
+                    <button type="button" id="nextBtn" class="pageBtn">Következő</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

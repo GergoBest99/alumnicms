@@ -1,0 +1,169 @@
+body {
+    background-color: #f8fafc;
+}
+
+#container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+    background-image: radial-gradient(#e2e8f0 1.6px, transparent 1.6px);
+    background-size: 24px 24px;
+}
+
+main {
+    width: 100%;
+    max-width: 1000px;
+}
+
+/* Keret */
+#tableCard {
+    background: var(--bg, #ffffff);
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.075),
+                0 20px 25px -5px rgba(0, 0, 0, 0.12),
+                0 10px 10px -5px rgba(0, 0, 0, 0.03);
+}
+
+/* Tábla fejléc */
+#tableHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+}
+
+.searchWrapper {
+    width: 100%;
+    max-width: 350px;
+}
+
+#searchInput {
+    width: 100%;
+    font-size: 0.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.5em;
+    padding: 0.5em 0.8em;
+    outline: none;
+    background: #fff;
+}
+
+/* Táblázat görgethető telefonon*/
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+thead tr {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+}
+
+th, td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    white-space: nowrap; /* Megakadályozza a szövegek törését kisebb helyen */
+}
+
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Profilkép */
+.pfpHeaderCol {
+    width: 70px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #12CC8E;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    border: 2px solid rgba(0, 0, 0, 0.05);
+}
+
+.personInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.personName {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.personEmail {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+/* Lábléc */
+#tableFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.2rem;
+    font-size: 0.85rem;
+    color: #64748b;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.paginationControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pageBtn {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: white;
+    padding: 0.35em 0.8em;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s ease;
+}
+
+.pageBtn:hover {
+    border-color: #12CC8E;
+    color: #12CC8E;
+}
+
+.pageBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

@@ -225,6 +225,36 @@ app.get('/api/get/szakok', async (req, res) => {
     }
 });
 
+// Felhasználók lekérdezése a táblázat számára a szakok táblával összekötve
+app.get('/api/get/felhasznalok', async (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                szemely.Id,
+                szemely.Aktiv,
+                szemely.Szerepkor,
+                szemely.Keresztnev,
+                szemely.Vezeteknev,
+                szemely.Email,
+                szemely.Telefonszam,
+                szemely.VegzesEve,
+                szakok.Nev AS SzakNev
+            FROM szemely
+            LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+        `;
+
+        // Használjuk a projektedben már létező DM.runQuery metódust
+        const data = await DM.runQuery(query);
+        res.json(data);
+
+    } catch (err) {
+        console.error("Hiba a felhasználók lekérdezésekor:", err);
+        res.status(500).json({
+            message: "Adatbázis hiba történt a felhasználók betöltése közben."
+        });
+    }
+});
+
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
 });
