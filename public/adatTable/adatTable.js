@@ -1,3 +1,5 @@
+//TODO: szülidő ország megjelenítése
+//TODO: szűrők(mindenre)
 // Változók a lapozáshoz és adatok tárolásához
 let globalSzemelyek = [];
 let filteredSzemelyek = [];
