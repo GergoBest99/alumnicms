@@ -4,9 +4,35 @@ document.addEventListener("DOMContentLoaded", () => {
     initProfileSubmit();
 });
 
-// TODO: Implement initFormFields
-function initFormFields() {
+async function initFormFields() {
+    const errorText = document.getElementById("errorText");
+    const response = await apiGet('/api/get/user-data');
+    
+    if (response.status === 401) {
+        window.location.href = "../loginPage/loginPage.html";
+        return;
+    }
 
+    if (!response.ok) {
+        if (errorText) {
+            errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
+        }
+        return;
+    }
+
+    const user = response.data;
+    
+    document.getElementById("vezeteknevField").value = user.Vezeteknev ?? '';
+    document.getElementById("keresztnevField").value = user.Keresztnev ?? '';
+    document.getElementById("emailField").value = user.Email ?? '';
+    document.getElementById("telefonszamField").value = user.Telefonszam ?? '';
+    document.getElementById("szuletesiIdoField").value = user.SzuletesiIdo ?? '';
+    document.getElementById("lakcimField").value = user.Lakcim ?? '';
+    document.getElementById("iranyitoszamField").value = user.Iranyitoszam ?? '';
+    document.getElementById("varosField").value = user.Varos ?? '';
+    document.getElementById("orszagField").value = user.Orszag ?? '';
+    document.getElementById("szakNeveField").value = user.SzakNev ?? 'Nincs megadva';
+    document.getElementById("vegzesEveField").value = user.VegzesEve ?? '';
 }
 
 function initPasswordToggle() {

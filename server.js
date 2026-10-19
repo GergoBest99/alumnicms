@@ -255,6 +255,50 @@ app.get('/api/get/felhasznalok', async (req, res) => {
     }
 });
 
+app.get('/api/get/user-data', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: "Nem bejelentkezett felhasználó!"
+        });
+    }
+
+    try {
+        const query = `
+            SELECT 
+                szemely.Vezeteknev,
+                szemely.Keresztnev,
+                szemely.Email,
+                szemely.Telefonszam,
+                DATE_FORMAT(szemely.SzuletesiIdo, '%Y-%m-%d') AS SzuletesiIdo,
+                szemely.Lakcim,
+                szemely.Iranyitoszam,
+                szemely.Varos,
+                szemely.Orszag,
+                szemely.VegzesEve,
+                szakok.Nev AS SzakNev
+            FROM szemely
+            LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+            WHERE szemely.Id = ?
+        `;
+
+        const { rows } = await DM.runQuery(query, [req.session.userId]);
+
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({
+                message: "Felhasználó nem található."
+            });
+        }
+        
+        res.json(rows[0]);
+    } catch (err) {
+        console.error("Hiba a profil adatok lekérésekor:", err);
+        res.status(500).json({
+            message: "Adatbázis hiba történt az adatok lekérésekor."
+        });
+    }
+});
+
+
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
 });
