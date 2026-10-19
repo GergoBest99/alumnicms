@@ -67,10 +67,62 @@ function initPasswordToggle() {
 
 function initProfileSubmit() {
     const form = document.getElementById("profileInfoForm");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const errorText = document.getElementById("errorText");
+    const originalSubmitButtonText = submitBtn.textContent;
+    let submitButtonTimer = null;
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        
+        errorText.textContent = "";
+        
 
-        // TODO: Implement actually saving the profile settings
+        const jelszo = document.getElementById("jelszoField").value;
+        const jelszoUjra = document.getElementById("jelszoUjraField").value;
+
+        if (jelszo && jelszo !== jelszoUjra) {
+            errorText.textContent = "A megadott jelszavak nem egyeznek!";
+            return;
+        }
+
+        const data = {
+            email: document.getElementById("emailField").value.trim(),
+            telefonszam: document.getElementById("telefonszamField").value.trim(),
+            lakcim: document.getElementById("lakcimField").value.trim(),
+            iranyitoszam: document.getElementById("iranyitoszamField").value.trim(),
+            varos: document.getElementById("varosField").value.trim(),
+            orszag: document.getElementById("orszagField").value.trim(),
+            jelszo: jelszo.trim()
+        };
+
+        submitBtn.disabled = true;
+
+        try {
+            const response = await apiPost("/api/post/update-profile", data);
+
+            if (response.ok) {
+                submitBtn.textContent = "Sikeres mentés!";
+                clearTimeout(submitButtonTimer);
+                submitButtonTimer = setTimeout(() => {
+                    submitBtn.textContent = originalSubmitButtonText;
+                }, 2000);
+
+                if (jelszo) {
+                    document.getElementById("jelszoField").value = "";
+                    document.getElementById("jelszoUjraField").value = "";
+                    // input "szimulálás", hogy a jelszó újra mező eltűnjön
+                    document.getElementById("jelszoField").dispatchEvent(new Event("input"));
+                }
+            } else {
+                errorText.textContent = response.data.message || "Hiba történt a mentés során.";
+                
+            }
+        } catch (err) {
+            console.error("Profile update error:", err);
+            errorText.textContent = "Hálózati hiba történt.";
+        } finally {
+            submitBtn.disabled = false;
+        }
     });
 }

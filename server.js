@@ -298,6 +298,45 @@ app.get('/api/get/user-data', async (req, res) => {
     }
 });
 
+app.post('/api/post/update-profile', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({ message: "Nincs bejelentkezve!" });
+    }
+
+    const { email, telefonszam, lakcim, iranyitoszam, varos, orszag, jelszo } = req.body;
+
+    try {
+        let sql = `
+            UPDATE szemely SET Email = ?, Telefonszam = ?, Lakcim = ?, Iranyitoszam = ?, Varos = ?, Orszag = ?
+        `;
+        const params = [email, telefonszam, lakcim, iranyitoszam, varos, orszag];
+
+        if (jelszo && jelszo.trim().length > 0) {
+            const jelszoRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+
+            if (!jelszoRegex.test(jelszo)) {
+                return res.status(400).json({
+                    message: "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt," +
+                        " nagybetűt, számot és speciális karaktert!"
+                });
+            }
+
+            const hash = await DataModule.generatePasswordHash(jelszo);
+            sql += `, Jelszo = ? `;
+            params.push(hash);
+        }
+
+        sql += ` WHERE Id = ?`;
+        params.push(req.session.userId);
+
+        await DM.runExecute(sql, params, req);
+
+        res.json({ message: "Profil sikeresen frissítve!" });
+    } catch (err) {
+        console.error("Hiba a profil mentésekor:", err);
+        res.status(500).json({ message: "Nem sikerült menteni a módosításokat." });
+    }
+});
 
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
