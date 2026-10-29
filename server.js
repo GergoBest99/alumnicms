@@ -229,7 +229,7 @@ app.get('/api/get/szakok', async (req, res) => {
 app.get('/api/get/felhasznalok', async (req, res) => {
     try {
         const query = `
-            SELECT 
+            SELECT
                 szemely.Id,
                 szemely.Aktiv,
                 szemely.Szerepkor,
@@ -238,12 +238,13 @@ app.get('/api/get/felhasznalok', async (req, res) => {
                 szemely.Email,
                 szemely.Telefonszam,
                 szemely.VegzesEve,
+                szemely.SzuletesiIdo,
+                szemely.Orszag,
                 szakok.Nev AS SzakNev
             FROM szemely
-            LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+                     LEFT JOIN szakok ON szemely.SzakId = szakok.Id
         `;
 
-        // Használjuk a projektedben már létező DM.runQuery metódust
         const data = await DM.runQuery(query);
         res.json(data);
 

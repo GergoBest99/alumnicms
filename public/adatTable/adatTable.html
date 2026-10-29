@@ -13,31 +13,62 @@
 <div id="container">
     <main>
         <div id="tableCard">
-            <!-- Fejléc: keresőmező -->
+            <!-- Fejléc: Kereső és szűrők -->
             <div id="tableHeader">
                 <div class="searchWrapper">
-                    <input type="text" id="searchInput" placeholder="Keresés név alapján">
+                    <input type="text" id="searchInput" placeholder="Keresés név alapján...">
+                </div>
+                <!-- Szűrők és rendezési opciók -->
+                <div class="filterWrapper">
+                    <select id="sortNameSelect" class="filterSelect">
+                        <option value="">Név szerint</option>
+                        <option value="asc">Név: A-tól Z-ig</option>
+                        <option value="desc">Név: Z-től A-ig</option>
+                    </select>
+
+                    <select id="szakSelect" class="filterSelect">
+                        <option value="">Szakok szerint</option>
+                        <!-- JavaScript tölti fel dinamikusan -->
+                    </select>
+
+                    <select id="vegzesSelect" class="filterSelect">
+                        <option value="">Végzés éve</option>
+                        <!-- JavaScript tölti fel dinamikusan -->
+                    </select>
+
+                    <select id="orszagSelect" class="filterSelect">
+                        <option value="">Ország</option>
+                        <!-- JavaScript tölti fel dinamikusan -->
+                    </select>
+
+                    <select id="szuletesiSelect" class="filterSelect">
+                        <option value="">Születési idő szerint</option>
+                        <option value="youngest">Születési idő szerint: csökkenő</option>
+                        <option value="oldest">Születési idő szerint: növekvő</option>
+                    </select>
                 </div>
             </div>
 
-            <!-- Adattáblázat container (vízszintesen görgethető ha kicsi a hely) -->
+            <!-- Adattáblázat container -->
             <div class="tableWrapper">
                 <table>
                     <thead>
                     <tr>
                         <th class="pfpHeaderCol">Profilkép</th>
-                        <th>Név <span>↕</span></th>
-                        <th>Szak <span>↕</span></th>
-                        <th>Végzés éve <span>↕</span></th>
+                        <th>Név</th>
+                        <th>Szak</th>
+                        <th>Végzés éve</th>
+                        <th>Születési idő</th>
+                        <th>Ország</th>
                     </tr>
                     </thead>
                     <tbody id="tableBody">
-                    <!-- Ide tölti be a javacript dinamikusan az adatokat -->
+                    <!-- Ide tölti be a JavaScript dinamikusan az adatokat -->
                     </tbody>
                 </table>
             </div>
 
-            <!-- Lábléc : Elemek száma és lapozás (15 limit) -->
+            <!-- Lábléc -->
             <div id="tableFooter">
                 <span id="recordCount">Adatok betöltése...</span>
                 <div class="paginationControls">
