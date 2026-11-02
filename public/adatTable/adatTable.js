@@ -1,4 +1,4 @@
-TODO: csak az aktív profilok megjelenítése
+// TODO: csak az aktív profilok megjelenítése
 let globalSzemelyek = [];
 let filteredSzemelyek = [];
 let currentPage = 1;
