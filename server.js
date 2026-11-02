@@ -97,6 +97,7 @@ function validateRegistration(data) {
     return null;
 }
 
+// TODO: Make it so registering actually adds a row to 'privatadatok'
 app.post('/api/auth/register', registerLimiter, async (req, res) => {
     const isValidationError = validateRegistration(req.body || {});
     if (isValidationError) {
