@@ -12,14 +12,14 @@ function initRoleSwitcher() {
     diakButton.addEventListener("click", () => {
         diakButton.classList.add("selectedRegistrationType");
         tanarButton.classList.remove("selectedRegistrationType");
-        diakFields.classList.remove("hidden");
+        diakFields.classList.remove("collapsed");
         diakFields.querySelectorAll("input, select").forEach(el => el.disabled = false);
     });
 
     tanarButton.addEventListener("click", () => {
         tanarButton.classList.add("selectedRegistrationType");
         diakButton.classList.remove("selectedRegistrationType");
-        diakFields.classList.add("hidden");
+        diakFields.classList.add("collapsed");
         diakFields.querySelectorAll("input, select").forEach(el => el.disabled = true);
     });
 }
