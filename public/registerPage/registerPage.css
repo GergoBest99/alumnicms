@@ -106,6 +106,7 @@ body {
 
 #diakFields.collapsed {
     max-height: 0;
+    opacity: 0;
     margin-top: -10px; /* 10px-es flex gap-et kiveszi */
     pointer-events: none;
 }
