@@ -16,6 +16,7 @@ main {
     margin: 2rem auto;
 }
 
+
 #header {
     display: flex;
     flex-direction: column;
@@ -38,30 +39,36 @@ main {
 }
 
 #newArticleButton {
-    font-size: 1.2rem;
-    padding: 0.6em 1em;
-    max-width: 100%;
-    margin-top: 10px;
-    background: none;
+    font-size: 1.15rem;
+    padding: 0.7em 1.3em;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--branding-color);
     color: white;
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease, filter 0.3s ease;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    margin-bottom: 2rem;
+    box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.06),
+            0 4px 12px var(--branding-color-transparent);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 #newArticleButton:hover {
-    transform: translateY(-1px);
-    filter: brightness(0.95);
-    box-shadow: 0 6px 16px var(--branding-color-transparent);
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow:
+            0 6px 12px rgba(0, 0, 0, 0.08),
+            0 14px 28px -4px var(--branding-color-transparent);
 }
 
 #newArticleButton:active {
-    transform: translateY(1px) scale(0.98);
+    transform: translateY(1px) scale(0.97);
+    filter: brightness(0.98);
+    box-shadow:
+            0 1px 3px rgba(0, 0, 0, 0.1),
+            0 4px 8px var(--branding-color-transparent);
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
 }
+
 
 #searchLabel {
     font-size: 1.2rem;
@@ -86,6 +93,7 @@ main {
     margin-top: 2rem;
     max-width: 100ch;
 }
+
 
 .article {
     padding: 1.35rem;
@@ -150,7 +158,7 @@ main {
     line-height: 1.35;
 }
 
-
+/* Ha nincsen cikk/találat */
 .emptyState {
     display: flex;
     flex-direction: column;
