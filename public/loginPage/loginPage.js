@@ -26,7 +26,7 @@ function initLoginFunctionality() {
         if (response.ok) {
             // TODO: Make logging in redirect to where it should
             alert("Egyelőre debug üzenet: Bejelentkezés sikeres!");
-            // window.location.href = "/";
+            redirectTo("/")
         } else {
             const errorText = document.getElementById("errorText");
             errorText.textContent = response.data.message;
