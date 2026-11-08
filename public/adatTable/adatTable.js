@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         return;
     }
     
-    fetchSzemelyekFromDatabase();
+    await fetchSzemelyekFromDatabase();
     initTableControls();
 });
 

@@ -1,6 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async function() {
     initRoleSwitcher();
-    initSzakNeveSelect();
+    await initSzakNeveSelect();
     initRegistrationFunctionality();
 });
 

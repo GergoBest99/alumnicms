@@ -1,5 +1,5 @@
-document.addEventListener("DOMContentLoaded", () => {
-    initFormFields();
+document.addEventListener("DOMContentLoaded", async function() {
+    await initFormFields();
     initPasswordToggle();
     initProfileSubmit();
 });

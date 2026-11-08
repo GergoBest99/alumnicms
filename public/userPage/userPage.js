@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         return;
     }
     
-    fetchUserProfile(userId);
+    await fetchUserProfile(userId);
     
     document.getElementById("backBtn").addEventListener("click", () => {
         window.location.href = "../adatTable/adatTable.html";
@@ -45,9 +45,8 @@ function renderUserData(user) {
     // Kezdőbetűk generálása a profilképhez
     const v = user.Vezeteknev ? user.Vezeteknev[0] : "";
     const k = user.Keresztnev ? user.Keresztnev[0] : "";
-    const initials = (v + k).toUpperCase();
     
-    document.getElementById("profileAvatar").textContent = initials;
+    document.getElementById("profileAvatar").textContent = (v + k).toUpperCase();
     document.getElementById("profileName").textContent = fullName;
     document.getElementById("profileRole").textContent = user.Szerepkor === 'tanar' ? 'Tanár' : 'Diák';
     
