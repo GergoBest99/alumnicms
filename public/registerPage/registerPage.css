@@ -69,7 +69,6 @@ body {
     position: relative;
     z-index: 2;
     font-size: inherit;
-    font-family: inherit;
     width: 5em;
     height: 2.25em;
     display: flex;

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cikkek</title>
     <link rel="stylesheet" href="../globalStyles.css">
+    <script src="../globalScripts.js"></script>
     <script src="../api.js"></script>
     <link rel="stylesheet" href="articlesPage.css">
     <script src="articlesPage.js"></script>
@@ -30,6 +31,28 @@
 
             </div>
         </main>
+    </div>
+
+    <div id="newArticleModal">
+        <div id="newArticleModalCard">
+            <div id="newArticleModalHeader">
+                <h2>Új cikk beküldése</h2>
+                <button id="newArticleModalCloseButton">&times;</button> <!-- A '&times;' az egy matematika szorzó jel -->
+            </div>
+            
+            <form id="newArticleModalForm">
+                <label for="newArticleModalTitleInput">Cikk címe:</label>
+                <input type="text" id="newArticleModalTitleInput" required maxlength="128" placeholder="Írja be a címet...">
+
+                <label for="newArticleModalContentInput">Tartalom:</label>
+                <textarea id="newArticleModalContentInput" rows="10" required maxlength="10000" placeholder="Írja ide a cikket..."></textarea>
+
+                <div id="newArticleModalActions">
+                    <button type="button" id="newArticleModalCancelButton">Mégse</button>
+                    <button type="submit" id="newArticleModalSubmitButton">Beküldés</button>
+                </div>
+            </form>
+        </div>
     </div>
 </body>
 </html>

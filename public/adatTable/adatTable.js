@@ -3,7 +3,12 @@ let filteredSzemelyek = [];
 let currentPage = 1;
 const rowsPerPage = 15;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async function() {
+    if (!await isLoggedIn()) {
+        redirectToLogin();
+        return;
+    }
+    
     fetchSzemelyekFromDatabase();
     initTableControls();
 });

@@ -1,4 +1,9 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async function() {
+    if (!await isLoggedIn()) {
+        redirectToLogin();
+        return;
+    }
+    
     const urlParams = new URLSearchParams(window.location.search);
     const userId = urlParams.get("id");
     

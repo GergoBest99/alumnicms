@@ -1,7 +1,13 @@
 let articles = [];
 
-document.addEventListener("DOMContentLoaded", function() {
-    fetchArticles();
+document.addEventListener("DOMContentLoaded", async function() {
+    if (!await isLoggedIn()) {
+        redirectToLogin();
+        return;
+    }
+    
+    initModal();
+    await fetchArticles();
     
     const searchInput = document.getElementById("searchInput");
     
@@ -21,6 +27,88 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 });
+
+function initModal() {
+    const modal = document.getElementById("newArticleModal");
+    const openButton = document.getElementById("newArticleButton");
+    const closeButton = document.getElementById("newArticleModalCloseButton");
+    const cancelButton = document.getElementById("newArticleModalCancelButton");
+    const form = document.getElementById("newArticleModalForm");
+
+    function openModal() {
+        modal.classList.add("open");
+    }
+
+    function closeModal() {
+        modal.classList.remove("open");
+        setTimeout(() => {
+            if (form)
+                form.reset();
+        }, 200);
+    }
+
+
+    openButton.addEventListener("click", openModal);
+    closeButton.addEventListener("click", closeModal);
+    cancelButton.addEventListener("click", closeModal);
+
+    // ha a modalon kívül kattintasz bezárul
+    modal.addEventListener("click", function(e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Eescape billentyűvel bezárás
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && modal.classList.contains("open")) {
+            closeModal();
+        }
+    });
+
+
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const titleInput = document.getElementById("newArticleModalTitleInput");
+        const contentInput = document.getElementById("newArticleModalContentInput");
+        const submitBtn = document.getElementById("newArticleModalSubmitButton");
+
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        
+        if (title.length > 128) {
+            alert("A cím maximum 128 karakter lehet!");
+            titleInput.focus();
+            return;
+        }
+
+        if (content.length > 10000) {
+            alert("A tartalom maximum 10 000 karakter lehet!");
+            contentInput.focus();
+            return;
+        }
+        
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Beküldés...";
+        
+        const response = await apiPost('/api/post/cikk', {
+            cim: title,
+            tartalom: content
+        });
+        
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Beküldés";
+
+        if (!response.ok) {
+            alert(response.data.message || "Hiba történt a cikk beküldésekor.");
+            return;
+        }
+        
+        closeModal();
+        await fetchArticles();
+    });
+}
 
 async function fetchArticles() {
     const response = await apiGet('/api/get/cikkek');

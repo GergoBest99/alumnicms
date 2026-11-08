@@ -309,6 +309,20 @@ app.get('/api/get/user-data', async (req, res) => {
     }
 });
 
+app.get('/api/get/is-logged-in', (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            loggedIn: false,
+            message: "Nem bejelentkezett felhasználó!"
+        });
+    }
+    
+    res.json({
+        loggedIn: true,
+        userId: req.session.userId
+    });
+});
+
 app.post('/api/post/update-profile', async (req, res) => {
     if (!req.session.userId) {
         return res.status(401).json({ message: "Nincs bejelentkezve!" });
@@ -371,6 +385,53 @@ app.get('/api/get/cikkek', async (req, res) => {
         console.error("Hiba a cikkek lekérésekor:", err);
         res.status(500).json({
             message: "Nem sikerült betölteni a cikkeket."
+        });
+    }
+});
+
+app.post('/api/post/cikk', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: "A cikk beküldéséhez be kell jelentkezned!"
+        });
+    }
+
+    const { cim, tartalom } = req.body || {};
+    
+    if (!cim || !cim.trim() || !tartalom || !tartalom.trim()) {
+        return res.status(400).json({
+            message: "A cím és a tartalom kitöltése kötelező!"
+        });
+    }
+
+    if (cim.length > 128) {
+        return res.status(400).json({
+            message: "A cím nem lehet hosszabb 128 karakternél!"
+        });
+    }
+
+    if (tartalom.length > 10000) {
+        return res.status(400).json({
+            message: "A tartalom nem lehet hosszabb 10 000 karakternél!"
+        });
+    }
+
+    try {
+        const sql = `
+            INSERT INTO cikkek (Cim, Tartalom, KozzetetelDatum, FelhasznaloId)
+            VALUES (?, ?, CURDATE(), ?)
+        `;
+        const params = [cim.trim(), tartalom.trim(), req.session.userId];
+
+        await DM.runExecute(sql, params, req);
+
+        res.status(201).json({
+            message: "Cikk sikeresen közzétéve!"
+        });
+    } catch (err) {
+        console.error("Hiba a cikk mentésekor:", err);
+        res.status(500).json({
+            message: "Szerverhiba történt a cikk mentése során."
         });
     }
 });
