@@ -15,21 +15,20 @@ document.addEventListener("DOMContentLoaded", async function() {
     
     const searchInput = document.getElementById("searchInput");
     
-    if (searchInput) {
-        searchInput.addEventListener("input", function(e) {
-            const query = e.target.value.toLowerCase().trim();
+    searchInput.addEventListener("input", function(e) {
+        const query = e.target.value.toLowerCase().trim();
 
-            const filteredArticles = articles.filter(article => {
-                const title = (article.Cim || "").toLowerCase();
-                const content = (article.Tartalom || "").toLowerCase();
-                const author = (article.SzerzoNev || "").toLowerCase();
+        const filteredArticles = articles.filter(article => {
+            const title = (article.Cim || "").toLowerCase();
+            const content = (article.Tartalom || "").toLowerCase();
+            const author = (article.SzerzoNev || "").toLowerCase();
 
-                return title.includes(query) || content.includes(query) || author.includes(query);
-            });
-
-            renderArticles(filteredArticles);
+            return title.includes(query) || content.includes(query) || author.includes(query);
         });
-    }
+
+        renderArticles(filteredArticles);
+    });
+    
 });
 
 function initModal() {

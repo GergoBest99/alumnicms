@@ -14,9 +14,8 @@ async function initFormFields() {
     }
 
     if (!response.ok) {
-        if (errorText) {
-            errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
-        }
+        errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
+        
         return;
     }
 
