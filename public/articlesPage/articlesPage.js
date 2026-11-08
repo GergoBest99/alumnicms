@@ -155,7 +155,7 @@ function renderArticles(articles) {
 
         const author = document.createElement("div");
         author.className = "articleAuthorName";
-        author.textContent = article.SzerzoNev || "Névtelen szerző";
+        author.textContent = article.SzerzoNev || "Ismeretlen felhasználó";
 
         const date = document.createElement("div");
         date.className = "articlePublicationDate";
