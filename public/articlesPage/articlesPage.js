@@ -1,5 +1,6 @@
 // TODO: Add the ability for users to delete/modify their own posts
 // TODO: Add the ability for admins to delete/modify all posts
+// TODO: Add the ability to enlarge an article by clicking on it
 
 let articles = [];
 
