@@ -97,7 +97,6 @@ function validateRegistration(data) {
     return null;
 }
 
-// TODO: Make it so registering actually adds a row to 'privatadatok'
 app.post('/api/auth/register', registerLimiter, async (req, res) => {
     const isValidationError = validateRegistration(req.body || {});
     if (isValidationError) {
@@ -120,9 +119,9 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
                 message: "Ez az email cím már regisztrálva van!"
             });
         }
-        
+
         const passwordHash = await DataModule.generatePasswordHash(jelszo);
-        
+
         const sql = `
             INSERT INTO szemely (
                 Aktiv, Szerepkor, Vezeteknev, Keresztnev, Email,
@@ -151,7 +150,22 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             szakId
         ];
 
-        await DM.runExecute(sql, params, req);
+        const insertUserResult = await DM.runExecute(sql, params, req);
+        const newUserId = insertUserResult.rows.insertId;
+
+        const privatSql = `
+            INSERT INTO privatadatok (
+                FelhasznaloId,
+                EmailPublikus,
+                TelefonszamPublikus,
+                LakcimPublikus,
+                IranyitoszamPublikus,
+                VarosPublikus
+            ) VALUES (?, 0, 0, 0, 0, 0)
+        `;
+
+        await DM.runExecute(privatSql, [newUserId], req);
+        // ============================================================
 
         res.status(201).json({
             message: "Sikeres regisztráció! A fiók jóváhagyásra vár.",
