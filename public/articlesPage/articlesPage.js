@@ -23,8 +23,6 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 async function fetchArticles() {
-    const listContainer = document.getElementById("articlesList");
-
     const response = await apiGet('/api/get/cikkek');
 
     articles = response.data;
