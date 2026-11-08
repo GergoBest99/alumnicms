@@ -27,13 +27,6 @@ async function fetchArticles() {
 
     const response = await apiGet('/api/get/cikkek');
 
-    if (!response.ok) {
-        if (listContainer) {
-            listContainer.innerHTML = `<p style="color: #ef4444; text-align: center;">${response.data.message || 'Nem sikerült betölteni a cikkeket.'}</p>`;
-        }
-        return;
-    }
-
     articles = response.data;
     renderArticles(articles);
 }
