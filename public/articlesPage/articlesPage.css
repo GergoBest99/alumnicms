@@ -279,9 +279,18 @@ main {
 }
 
 #newArticleModalForm label {
+    display: flex;
+    justify-content: space-between;
+    color: #334155;
     font-size: 1rem;
-    margin-top: 0.25rem;
+    margin-top: 1rem;
     margin-bottom: 0.25rem;
+}
+
+.charCount {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
 }
 
 #newArticleModalForm label:first-of-type {

@@ -38,7 +38,16 @@ function initModal() {
     const closeButton = document.getElementById("newArticleModalCloseButton");
     const cancelButton = document.getElementById("newArticleModalCancelButton");
     const form = document.getElementById("newArticleModalForm");
+    const titleInput = document.getElementById("newArticleModalTitleInput");
+    const contentInput = document.getElementById("newArticleModalContentInput");
+    const titleCounter = document.getElementById("titleCharCount");
+    const contentCounter = document.getElementById("contentCharCount");
 
+    function updateCounter(input, counter, max, maxFormatted) {
+        const currentLength = input.value.length;
+        counter.textContent = `${currentLength} / ${maxFormatted}`;
+    }
+        
     function openModal() {
         modal.classList.add("open");
     }
@@ -50,7 +59,14 @@ function initModal() {
                 form.reset();
         }, 200);
     }
+    
+    titleInput.addEventListener("input", () => {
+        updateCounter(titleInput, titleCounter, 128, "128");
+    });
 
+    contentInput.addEventListener("input", () => {
+        updateCounter(contentInput, contentCounter, 10000, "10000");
+    });
 
     openButton.addEventListener("click", openModal);
     closeButton.addEventListener("click", closeModal);
