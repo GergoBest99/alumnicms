@@ -9,7 +9,7 @@ async function initFormFields() {
     const response = await apiGet('/api/get/user-data');
     
     if (response.status === 401) {
-        window.location.href = "../loginPage/loginPage.html";
+        window.location.replace("../loginPage/loginPage.html");
         return;
     }
 
