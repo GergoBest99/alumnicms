@@ -73,7 +73,7 @@ function initProfileSubmit() {
     let submitButtonTimer = null;
 
     form.addEventListener("submit", async (e) => {
-        e.preventDefault();
+        e.preventDefault(); // hogy ne töltsön újra az oldal amikor rányomsz
         
         errorText.textContent = "";
         

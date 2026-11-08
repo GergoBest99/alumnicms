@@ -72,7 +72,7 @@ function initModal() {
 
 
     form.addEventListener("submit", async function(e) {
-        e.preventDefault();
+        e.preventDefault(); // hogy ne töltsön újra az oldal amikor rányomsz
 
         const titleInput = document.getElementById("newArticleModalTitleInput");
         const contentInput = document.getElementById("newArticleModalContentInput");
