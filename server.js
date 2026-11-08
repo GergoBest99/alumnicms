@@ -349,6 +349,28 @@ app.post('/api/post/update-profile', async (req, res) => {
     }
 });
 
+app.get('/api/get/cikkek', async (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                cikkek.Id,
+                cikkek.Cim,
+                cikkek.Tartalom,
+                cikkek.KozzetetelDatum,
+                CONCAT(szemely.Vezeteknev, ' ', szemely.Keresztnev) AS SzerzoNev
+            FROM cikkek
+            LEFT JOIN szemely ON cikkek.FelhasznaloId = szemely.Id
+            ORDER BY cikkek.KozzetetelDatum DESC, cikkek.Id DESC
+        `;
+
+        const { rows } = await DM.runQuery(query);
+        res.json(rows);
+    } catch (err) {
+        console.error("Hiba a cikkek lekérésekor:", err);
+        res.status(500).json({ message: "Nem sikerült betölteni a cikkeket." });
+    }
+});
+
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
 });
