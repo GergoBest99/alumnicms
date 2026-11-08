@@ -1,3 +1,6 @@
+// TODO: Add the ability for users to delete/modify their own posts
+// TODO: Add the ability for admins to delete/modify all posts
+
 let articles = [];
 
 document.addEventListener("DOMContentLoaded", async function() {
