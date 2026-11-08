@@ -345,7 +345,9 @@ app.post('/api/post/update-profile', async (req, res) => {
         res.json({ message: "Profil sikeresen frissítve!" });
     } catch (err) {
         console.error("Hiba a profil mentésekor:", err);
-        res.status(500).json({ message: "Nem sikerült menteni a módosításokat." });
+        res.status(500).json({
+            message: "Nem sikerült menteni a módosításokat."
+        });
     }
 });
 
@@ -367,7 +369,9 @@ app.get('/api/get/cikkek', async (req, res) => {
         res.json(rows);
     } catch (err) {
         console.error("Hiba a cikkek lekérésekor:", err);
-        res.status(500).json({ message: "Nem sikerült betölteni a cikkeket." });
+        res.status(500).json({
+            message: "Nem sikerült betölteni a cikkeket."
+        });
     }
 });
 
