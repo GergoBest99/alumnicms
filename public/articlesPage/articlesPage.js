@@ -31,11 +31,10 @@ async function fetchArticles() {
 
 function renderArticles(articles) {
     const listContainer = document.getElementById("articlesList");
-    if (!listContainer) 
-        return;
 
     listContainer.innerHTML = "";
 
+    // ha nincsen találat (mert nincsen cikk, vagy nincsen a keresésre semmi)
     if (!articles || articles.length === 0) {
         listContainer.innerHTML = `
             <div class="emptyState">
