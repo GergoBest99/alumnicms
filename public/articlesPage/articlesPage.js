@@ -42,11 +42,6 @@ function initModal() {
     const contentInput = document.getElementById("newArticleModalContentInput");
     const titleCounter = document.getElementById("titleCharCount");
     const contentCounter = document.getElementById("contentCharCount");
-
-    function updateCounter(input, counter, max, maxFormatted) {
-        const currentLength = input.value.length;
-        counter.textContent = `${currentLength} / ${maxFormatted}`;
-    }
         
     function openModal() {
         modal.classList.add("open");
@@ -55,17 +50,22 @@ function initModal() {
     function closeModal() {
         modal.classList.remove("open");
         setTimeout(() => {
-            if (form)
-                form.reset();
+            form.reset();
+            titleCounter.textContent = "0 / 128";
+            contentCounter.textContent = "0 / 10 000";
         }, 200);
+    }
+
+    function updateCounter(input, counter, maxFormatted) {
+        counter.textContent = `${input.value.length} / ${maxFormatted}`;
     }
     
     titleInput.addEventListener("input", () => {
-        updateCounter(titleInput, titleCounter, 128, "128");
+        updateCounter(titleInput, titleCounter, "128");
     });
 
     contentInput.addEventListener("input", () => {
-        updateCounter(contentInput, contentCounter, 10000, "10000");
+        updateCounter(contentInput, contentCounter, "10000");
     });
 
     openButton.addEventListener("click", openModal);
@@ -79,14 +79,13 @@ function initModal() {
         }
     });
 
-    // Eescape billentyűvel bezárás
+    // Escape billentyűvel bezárás
     document.addEventListener("keydown", function(e) {
         if (e.key === "Escape" && modal.classList.contains("open")) {
             closeModal();
         }
     });
-
-
+    
     form.addEventListener("submit", async function(e) {
         e.preventDefault(); // hogy ne töltsön újra az oldal amikor rányomsz
 
