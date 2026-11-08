@@ -34,7 +34,7 @@ async function fetchUserProfile(id) {
         } else {
             // Ha nincs ilyen id figyelmeztet és visszaléptet
             alert("A felhasználó nem található az adatbázisban!");
-            window.location.href = "adatTable.html";
+            window.location.href = "../adatTable/adatTable.html";
         }
     } else {
         console.error("Hiba történt a felhasználói adatok lekérése közben.");
