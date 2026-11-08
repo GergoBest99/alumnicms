@@ -226,7 +226,7 @@ app.get('/api/get/szakok', async (req, res) => {
     }
 });
 
-// Felhasználók lekérdezése a táblázat számára a szakok táblával összekötve
+// Felhasználók lekérdezése a táblázat számára a szakok és a privát adatok táblával összekötve
 app.get('/api/get/felhasznalok', async (req, res) => {
     try {
         const query = `
@@ -240,10 +240,19 @@ app.get('/api/get/felhasznalok', async (req, res) => {
                 szemely.Telefonszam,
                 szemely.VegzesEve,
                 szemely.SzuletesiIdo,
+                szemely.Lakcim,
+                szemely.Iranyitoszam,
+                szemely.Varos,
                 szemely.Orszag,
-                szakok.Nev AS SzakNev
+                szakok.Nev AS SzakNev,
+                privatadatok.EmailPublikus,
+                privatadatok.TelefonszamPublikus,
+                privatadatok.LakcimPublikus,
+                privatadatok.IranyitoszamPublikus,
+                privatadatok.VarosPublikus
             FROM szemely
                      LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+                     LEFT JOIN privatadatok ON szemely.Id = privatadatok.FelhasznaloId
         `;
 
         const data = await DM.runQuery(query);

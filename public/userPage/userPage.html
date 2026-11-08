@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felhasználói Adatlap</title>
+    <link rel="stylesheet" href="../globalStyles.css">
+    <link rel="stylesheet" href="userPage.css">
+    <script src="../api.js"></script>
+    <script src="userPage.js" defer></script>
+</head>
+<body>
+<div id="container">
+    <main>
+        <div id="profileCard">
+            <div class="profileHeader">
+                <div id="profileAvatar" class="avatarLarge">?</div>
+                <div>
+                    <h1 id="profileName">Név betöltése...</h1>
+                    <p id="profileRole" class="roleBadge">-</p>
+                </div>
+            </div>
+
+            <div class="profileDetails">
+                <div class="detailRow">
+                    <span class="label">E-mail:</span>
+                    <span id="profileEmail">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Telefonszám:</span>
+                    <span id="profilePhone">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Szak:</span>
+                    <span id="profileSzak">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Végzés éve:</span>
+                    <span id="profileVegzes">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Születési idő:</span>
+                    <span id="profileSzuletes">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Irányítószám:</span>
+                    <span id="profileIranyitoszam">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Város:</span>
+                    <span id="profileVaros">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Lakcím (utca, házszám):</span>
+                    <span id="profileLakcim">-</span>
+                </div>
+                <div class="detailRow">
+                    <span class="label">Ország:</span>
+                    <span id="profileOrszag">-</span>
+                </div>
+            </div>
+
+            <div class="profileFooter">
+                <button type="button" id="backBtn" class="pageBtn">Vissza a táblázathoz</button>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

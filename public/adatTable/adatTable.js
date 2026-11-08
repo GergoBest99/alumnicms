@@ -1,4 +1,3 @@
-// TODO: csak az aktív profilok megjelenítése
 let globalSzemelyek = [];
 let filteredSzemelyek = [];
 let currentPage = 1;
@@ -9,15 +8,16 @@ document.addEventListener("DOMContentLoaded", () => {
     initTableControls();
 });
 
-// Adatok lekérése a szerveroldali API-n keresztül
+// Adatok lekérése a szerveroldali api-n keresztül
 async function fetchSzemelyekFromDatabase() {
     const response = await apiGet("/api/get/felhasznalok");
 
     if (response.ok && response.data.rows) {
-        globalSzemelyek = response.data.rows;
+        // Szürés a fiók aktivitására
+        globalSzemelyek = response.data.rows.filter(item => Number(item.Aktiv) === 1);
         filteredSzemelyek = [...globalSzemelyek];
 
-        // Szűrő lenyílók feltöltése dinamikusan az adatok alapján
+        // Szűrő lenyílók feltöltése a szűrt adatok alapján
         populateFilterDropdowns(globalSzemelyek);
 
         currentPage = 1;
@@ -28,7 +28,7 @@ async function fetchSzemelyekFromDatabase() {
     }
 }
 
-// Szűrő mezők feltöltése egyedi értékekkel
+// Szűrő mezők feltöltése az aktív adatokból
 function populateFilterDropdowns(data) {
     const szakSet = new Set();
     const vegzesSet = new Set();
@@ -57,12 +57,14 @@ function populateFilterDropdowns(data) {
     });
 }
 
+// Kezdőbetűk generálása a nevek alapján a profilképhez
 function getInitials(vezeteknev, keresztnev) {
     const v = vezeteknev ? vezeteknev[0] : "";
     const k = keresztnev ? keresztnev[0] : "";
     return (v + k).toUpperCase();
 }
 
+// Táblázat megjelenítésének frissítése az aktuális lapozás alapján
 function updateTableDisplay() {
     const tbody = document.getElementById("tableBody");
     tbody.innerHTML = "";
@@ -76,11 +78,12 @@ function updateTableDisplay() {
         return;
     }
 
+    // Lapozási indexek kiszámítása
     const startIndex = (currentPage - 1) * rowsPerPage;
     const endIndex = startIndex + rowsPerPage;
-    const paginatedData = filteredSzemelyek.slice(startIndex, endIndex);
+    const displayedSzemelyek = filteredSzemelyek.slice(startIndex, endIndex);
 
-    paginatedData.forEach(row => {
+    displayedSzemelyek.forEach(row => {
         const tr = document.createElement("tr");
         const initials = getInitials(row.Vezeteknev, row.Keresztnev);
         const szakNev = row.SzakNev ? row.SzakNev : "-";
@@ -107,6 +110,12 @@ function updateTableDisplay() {
             <td>${szuletesiIdo}</td>
             <td>${orszag}</td>
         `;
+
+        // Kattintás esemény a sorra átirányítás a userPage oldalra az id-val
+        tr.style.cursor = "pointer";
+        tr.addEventListener("click", () => {
+            window.location.href = `../userPage/userPage.html?id=${row.Id}`;
+        });
         tbody.appendChild(tr);
     });
 
@@ -119,7 +128,7 @@ function updateTableDisplay() {
     document.getElementById("nextBtn").disabled = endIndex >= filteredSzemelyek.length;
 }
 
-// Szűrés és rendezés alkalmazása kombináltan
+// Szűrés és rendezés alkalmazása
 function filterAndSortUsers() {
     const query = document.getElementById("searchInput").value.toLowerCase().trim();
     const selectedSzak = document.getElementById("szakSelect").value;
@@ -128,16 +137,12 @@ function filterAndSortUsers() {
     const sortNameOrder = document.getElementById("sortNameSelect").value;
     const sortSzuletesi = document.getElementById("szuletesiSelect").value;
 
-    // Teljes adatsor szűrése
+    // Teljes adatsor szűrése (a globalSzemelyek már csak az aktívakat tartalmazza ez eleve biztosítva van)
     filteredSzemelyek = globalSzemelyek.filter(item => {
         const fullName = `${item.Vezeteknev || ''} ${item.Keresztnev || ''}`.toLowerCase();
-        //Név szerinti
         const matchesQuery = fullName.includes(query);
-        //Szak szerinti
         const matchesSzak = selectedSzak === "" || item.SzakNev === selectedSzak;
-        //Végzés éve szerint
         const matchesVegzes = selectedVegzes === "" || String(item.VegzesEve) === selectedVegzes;
-        //Ország szerint
         const matchesOrszag = selectedOrszag === "" || item.Orszag === selectedOrszag;
 
         return matchesQuery && matchesSzak && matchesVegzes && matchesOrszag;
@@ -161,6 +166,7 @@ function filterAndSortUsers() {
     updateTableDisplay();
 }
 
+// Táblázat eseménykezelőinek és vezérlőinek inicializálása
 function initTableControls() {
     document.getElementById("searchInput").addEventListener("input", filterAndSortUsers);
     document.getElementById("sortNameSelect").addEventListener("change", filterAndSortUsers);
