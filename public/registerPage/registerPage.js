@@ -79,7 +79,7 @@ function initRegistrationFunctionality() {
         if (response.ok) {
             // TODO: Make registering redirect to where it should
             alert("Egyelőre debug üzenet: Regisztráció sikeres!");
-            // window.location.href = "/";
+            window.location.href = "/";
         } else {
             const errorText = document.getElementById("errorText");
             errorText.textContent = response.data.message;
