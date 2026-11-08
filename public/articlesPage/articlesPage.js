@@ -170,7 +170,7 @@ function renderArticles(articles) {
         
         const content = document.createElement("div");
         content.className = "articleContentShort";
-        content.textContent = truncateText(article.Tartalom, 180);
+        content.textContent = truncateText(article.Tartalom, 210);
         
         articleCard.appendChild(header);
         articleCard.appendChild(title);
