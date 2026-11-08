@@ -360,7 +360,7 @@ app.get('/api/get/cikkek', async (req, res) => {
                 CONCAT(szemely.Vezeteknev, ' ', szemely.Keresztnev) AS SzerzoNev
             FROM cikkek
             LEFT JOIN szemely ON cikkek.FelhasznaloId = szemely.Id
-            ORDER BY cikkek.KozzetetelDatum DESC, cikkek.Id DESC
+            ORDER BY cikkek.KozzetetelDatum DESC
         `;
 
         const { rows } = await DM.runQuery(query);
