@@ -5,7 +5,7 @@ const rowsPerPage = 15;
 
 document.addEventListener("DOMContentLoaded", async function() {
     if (!await isLoggedIn()) {
-        redirectToLogin();
+        redirectTo("/loginPage/loginPage.html");
         return;
     }
     

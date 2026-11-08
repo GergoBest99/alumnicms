@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", async function() {
     if (!await isLoggedIn()) {
-        redirectToLogin();
+        redirectTo("/loginPage/loginPage.html");
         return;
     }
     

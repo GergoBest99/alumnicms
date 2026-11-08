@@ -3,6 +3,6 @@ async function isLoggedIn() {
     return response.ok;
 }
 
-function redirectToLogin() {
-    window.location.replace("/loginPage/loginPage.html");
+function redirectTo(location) {
+    window.location.replace(location);
 }

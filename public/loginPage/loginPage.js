@@ -1,4 +1,9 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async function() {
+    if (await isLoggedIn()) {
+        redirectTo("/");
+        return;
+    }
+    
     initLoginFunctionality();
 });
 
