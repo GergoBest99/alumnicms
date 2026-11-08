@@ -165,7 +165,6 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
         `;
 
         await DM.runExecute(privatSql, [newUserId], req);
-        // ============================================================
 
         res.status(201).json({
             message: "Sikeres regisztráció! A fiók jóváhagyásra vár.",
