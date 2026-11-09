@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     
     if (!userId) {
         alert("Nincs megadva felhasználói azonosító!");
-        window.location.href = "adatTable.html";
+        redirectTo("/adatTable/adatTable.html")
         return;
     }
     
@@ -31,7 +31,7 @@ async function fetchUserProfile(id) {
             renderUserData(user);
         } else {
             alert("A felhasználó nem található az adatbázisban!");
-            window.location.href = "../adatTable/adatTable.html";
+            redirectTo("/adatTable/adatTable.html")
         }
     } else {
         console.error("Hiba történt a felhasználói adatok lekérése közben.");
@@ -55,8 +55,8 @@ function renderUserData(user) {
         emailElem.textContent = user.Email;
         emailElem.style.color = "";
     } else {
-        emailElem.textContent = "-";
-        emailElem.style.color = "";
+        emailElem.textContent = "Privát adat";
+        emailElem.style.color = "#94a3b8";
     }
     
     const phoneElem = document.getElementById("profilePhone");
@@ -64,8 +64,8 @@ function renderUserData(user) {
         phoneElem.textContent = `06 ${user.Telefonszam}`;
         phoneElem.style.color = "";
     } else {
-        phoneElem.textContent = "-";
-        phoneElem.style.color = "";
+        phoneElem.textContent = "Privát adat";
+        phoneElem.style.color = "#94a3b8";
     }
     
     document.getElementById("profileSzak").textContent = user.SzakNev || '-';
@@ -82,8 +82,8 @@ function renderUserData(user) {
         iranyitoszamElem.textContent = user.Iranyitoszam;
         iranyitoszamElem.style.color = "";
     } else {
-        iranyitoszamElem.textContent = "-";
-        iranyitoszamElem.style.color = "";
+        iranyitoszamElem.textContent = "Privát adat";
+        iranyitoszamElem.style.color = "#94a3b8";
     }
     
     const varosElem = document.getElementById("profileVaros");
@@ -91,8 +91,8 @@ function renderUserData(user) {
         varosElem.textContent = user.Varos;
         varosElem.style.color = "";
     } else {
-        varosElem.textContent = "-";
-        varosElem.style.color = "";
+        varosElem.textContent = "Privát adat";
+        varosElem.style.color = "#94a3b8";
     }
     
     const lakcimElem = document.getElementById("profileLakcim");
@@ -101,8 +101,8 @@ function renderUserData(user) {
         lakcimElem.textContent = user.Lakcim;
         lakcimElem.style.color = "";
     } else {
-        lakcimElem.textContent = "-";
-        lakcimElem.style.color = "";
+        lakcimElem.textContent = "Privát adat";
+        lakcimElem.style.color = "#94a3b8";
     }
     
     document.getElementById("profileOrszag").textContent = user.Orszag || '-';
