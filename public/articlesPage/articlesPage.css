@@ -151,11 +151,13 @@ main {
     font-size: 1.35rem;
     font-weight: bold;
     margin-bottom: 0.75rem;
+    overflow-wrap: anywhere;
 }
 
 .articleContentShort {
     color: #475569;
     line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
 /* Ha nincsen cikk/találat */
