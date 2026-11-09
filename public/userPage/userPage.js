@@ -18,6 +18,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     document.getElementById("backBtn").addEventListener("click", () => {
         window.location.href = "../adatTable/adatTable.html";
     });
+
+    // adatok kijelölésének törlése, ha kikattintasz
+    document.addEventListener("mousedown", (e) => {
+        if (!e.target.closest(".detailRow > span:last-child")) {
+            window.getSelection().removeAllRanges();
+        }
+    });
 });
 
 // Lekéri az összes felhasználót a szerver api-on keresztül és megkeresi a kért felhasználót
