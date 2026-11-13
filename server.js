@@ -450,7 +450,7 @@ app.post('/api/post/cikk', async (req, res) => {
 });
 
 app.get('/api/get/cikk', async (req, res) => {
-    const articleId = Number(req.query.articleid);
+    const articleId = Number(req.query.id || req.query.articleid);
 
     if (!Number.isInteger(articleId) || articleId <= 0) {
         return res.status(400).json({
@@ -465,6 +465,7 @@ app.get('/api/get/cikk', async (req, res) => {
                 cikkek.Cim,
                 cikkek.Tartalom,
                 cikkek.KozzetetelDatum,
+                cikkek.FelhasznaloId,
                 CONCAT(szemely.Vezeteknev, ' ', szemely.Keresztnev) AS SzerzoNev
             FROM cikkek
             LEFT JOIN szemely ON cikkek.FelhasznaloId = szemely.Id
@@ -479,11 +480,145 @@ app.get('/api/get/cikk', async (req, res) => {
             });
         }
 
-        res.json(rows[0]);
+        const article = rows[0];
+        // a Boolean azért kell hogy ne legyen undefined és ez miatt visszatudjon adni vagy igazat vagy hamisat
+        const isOwner = Boolean(req.session.userId) && Number(article.FelhasznaloId) === Number(req.session.userId);
+        const isAdmin = req.session.role === 'admin';
+
+        res.json({
+            ...article,
+            canModify: isOwner || isAdmin
+        });
     } catch (err) {
         console.error("Hiba a cikk lekérésekor:", err);
         res.status(500).json({
             message: "Nem sikerült betölteni a cikket."
+        });
+    }
+});
+
+app.post('/api/post/update-cikk', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: "A cikk módosításához be kell jelentkezned!"
+        });
+    }
+
+    const { id, cim, tartalom } = req.body || {};
+    const articleId = Number(id);
+
+    if (!Number.isInteger(articleId) || articleId <= 0) {
+        return res.status(400).json({
+            message: "Érvénytelen cikk azonosító!"
+        });
+    }
+
+    if (typeof cim !== 'string' || !cim.trim() || typeof tartalom !== 'string' || !tartalom.trim()) {
+        return res.status(400).json({
+            message: "A cím és a tartalom kitöltése kötelező!"
+        });
+    }
+
+    const trimmedTitle = cim.trim();
+    const trimmedContent = tartalom.trim();
+
+    if (trimmedTitle.length > 128) {
+        return res.status(400).json({
+            message: "A cím nem lehet hosszabb 128 karakternél!"
+        });
+    }
+
+    if (trimmedContent.length > 10000) {
+        return res.status(400).json({
+            message: "A tartalom nem lehet hosszabb 10 000 karakternél!"
+        });
+    }
+
+    try {
+        const { rows } = await DM.runQuery(
+            'SELECT FelhasznaloId FROM cikkek WHERE Id = ?',
+            [articleId]
+        );
+
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({
+                message: "A cikk nem található."
+            });
+        }
+
+        const isOwner = Number(rows[0].FelhasznaloId) === Number(req.session.userId);
+        const isAdmin = req.session.role === 'admin';
+
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({
+                message: "Nincs jogosultságod a cikk módosításához!"
+            });
+        }
+
+        const sql = `
+            UPDATE cikkek
+            SET Cim = ?, Tartalom = ?
+            WHERE Id = ?
+        `;
+
+        await DM.runExecute(sql, [trimmedTitle, trimmedContent, articleId], req);
+
+        res.json({
+            message: "Cikk sikeresen módosítva!"
+        });
+    } catch (err) {
+        console.error("Hiba a cikk módosításakor:", err);
+        res.status(500).json({
+            message: "Szerverhiba történt a cikk módosítása során."
+        });
+    }
+});
+
+app.post('/api/post/delete-cikk', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: "A cikk törléséhez be kell jelentkezned!"
+        });
+    }
+
+    const articleId = Number(req.body?.id);
+
+    if (!Number.isInteger(articleId) || articleId <= 0) {
+        return res.status(400).json({
+            message: "Érvénytelen cikk azonosító!"
+        });
+    }
+
+    try {
+        const { rows } = await DM.runQuery(
+            'SELECT FelhasznaloId FROM cikkek WHERE Id = ?',
+            [articleId]
+        );
+
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({
+                message: "A cikk nem található."
+            });
+        }
+
+        const isOwner = Number(rows[0].FelhasznaloId) === Number(req.session.userId);
+        const isAdmin = req.session.role === 'admin';
+
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({
+                message: "Nincs jogosultságod a cikk törléséhez!"
+            });
+        }
+
+        await DM.runExecute('DELETE FROM cikkek WHERE Id = ?', [articleId], req);
+
+        res.json({
+            message: "Cikk sikeresen törölve!"
+        });
+    } catch (err) {
+        console.error("Hiba a cikk törlésekor:", err);
+        res.status(500).json({
+            message: "Szerverhiba történt a cikk törlése során."
         });
     }
 });
