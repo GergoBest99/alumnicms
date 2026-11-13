@@ -15,3 +15,127 @@ main {
     max-width: 90vw;
     margin: 2rem auto;
 }
+
+#articleAuthorName,
+#articlePublicationDate,
+#articleTitle,
+#articleContent {
+    user-select: text;
+    cursor: auto;
+}
+
+
+#backButton {
+    font-size: 1rem;
+    padding: 0.6em 1.2em;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: white;
+    color: #64748b;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    margin-bottom: 1.5rem;
+}
+
+#backButton:hover {
+    transform: translateY(-2px);
+    background-color: #f1f5f9;
+    border-color: rgba(0, 0, 0, 0.25);
+    color: #0f172a;
+}
+
+#backButton:active {
+    transform: translateY(1px) scale(0.97);
+    background-color: #e2e8f0;
+    border-color: rgba(0, 0, 0, 0.35);
+    color: #0f172a;
+    transition: transform 0.05s ease, background-color 0.05s ease, border-color 0.05s ease;
+}
+
+
+#article {
+    padding: 1.35rem;
+    background: var(--bg);
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.075),
+            0 20px 25px -5px rgba(0, 0, 0, 0.12),
+            0 10px 10px -5px rgba(0, 0, 0, 0.03);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#articleHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    gap: 5px;
+}
+
+#articleAuthorName {
+    background: var(--branding-color);
+    padding: 0.4em;
+    color: white;
+    border-radius: 0.4em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* A túl hosszú szöveg végén "..." lesz */
+}
+
+#articlePublicationDate {
+    white-space: nowrap;
+}
+
+#articleTitle {
+    font-size: 1.85rem;
+    font-weight: bold;
+    margin-bottom: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+#articleContent {
+    font-size: 1.2rem;
+    color: #475569;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+#emptyStateCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 340px;
+    padding: 5rem 2rem;
+    background: var(--bg);
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.075),
+            0 10px 15px -3px rgba(0, 0, 0, 0.06);
+    gap: 0.85rem;
+}
+
+#emptyStateIcon {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+}
+
+#emptyStateTitle {
+    font-size: 1.35rem;
+    color: #1e293b;
+    margin: 0;
+}
+
+#emptyStateDescription {
+    font-size: 1rem;
+    color: #64748b;
+    max-width: 45ch;
+    margin: 0;
+    line-height: 1.6;
+}

@@ -1,6 +1,5 @@
 // TODO: Add the ability for users to delete/modify their own posts
 // TODO: Add the ability for admins to delete/modify all posts
-// TODO: Add the ability to enlarge an article by clicking on it
 
 let articles = [];
 
@@ -160,8 +159,7 @@ function renderArticles(articles) {
         articleCard.dataset.id = article.Id;
         
         articleCard.addEventListener("click", () => {
-            console.log("Megnyitott cikk ID:", article.Id);
-            // window.location.href = ``;
+            window.location.href = `../articlesPageEnlarged/articlesPageEnlarged.html?articleid=${article.Id}`;
         });
         
         const header = document.createElement("div");

@@ -449,6 +449,45 @@ app.post('/api/post/cikk', async (req, res) => {
     }
 });
 
+app.get('/api/get/cikk', async (req, res) => {
+    const articleId = Number(req.query.articleid);
+
+    if (!Number.isInteger(articleId) || articleId <= 0) {
+        return res.status(400).json({
+            message: "Érvénytelen cikk azonosító!"
+        });
+    }
+
+    try {
+        const query = `
+            SELECT
+                cikkek.Id,
+                cikkek.Cim,
+                cikkek.Tartalom,
+                cikkek.KozzetetelDatum,
+                CONCAT(szemely.Vezeteknev, ' ', szemely.Keresztnev) AS SzerzoNev
+            FROM cikkek
+            LEFT JOIN szemely ON cikkek.FelhasznaloId = szemely.Id
+            WHERE cikkek.Id = ?
+        `;
+
+        const { rows } = await DM.runQuery(query, [articleId]);
+
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({
+                message: "A cikk nem található."
+            });
+        }
+
+        res.json(rows[0]);
+    } catch (err) {
+        console.error("Hiba a cikk lekérésekor:", err);
+        res.status(500).json({
+            message: "Nem sikerült betölteni a cikket."
+        });
+    }
+});
+
 app.listen(port, function () {
     console.log(`Server listening at http://localhost:${port}`);
 });

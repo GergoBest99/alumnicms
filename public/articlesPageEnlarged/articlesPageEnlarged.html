@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cikkek</title>
+    <title>Cikk</title>
     <link rel="stylesheet" href="../globalStyles.css">
     <script src="../globalScripts.js"></script>
     <script src="../api.js"></script>
@@ -11,10 +11,30 @@
     <script src="articlesPageEnlarged.js"></script>
 </head>
 <body>
-<div id="container">
-    <main>
-
-    </main>
-</div>
+    <div id="container">
+        <main>
+            <div id="topBar">
+                <button type="button" id="backButton">&larr; Vissza a cikkekhez</button>
+                <div id="articleActions"></div> <!-- TODO: Put the actions here (delete, edit) -->
+            </div>
+    
+            <div id="article">
+                <div id="articleHeader">
+                    <div id="articleAuthorName"></div>
+                    <div id="articlePublicationDate"></div>
+                </div>
+                <h1 id="articleTitle"></h1>
+                <div id="articleContent"></div>
+            </div>
+    
+            <div id="emptyStateCard" class="hidden">
+                <div id="emptyStateIcon">📰</div>
+                <h2 id="emptyStateTitle">A cikk nem található</h2>
+                <p id="emptyStateDescription">
+                    A keresett cikk nem létezik, hibás a hivatkozás, vagy időközben törlésre került.
+                </p>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
