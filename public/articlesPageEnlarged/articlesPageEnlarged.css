@@ -80,9 +80,6 @@ main {
     padding: 0.4em;
     color: white;
     border-radius: 0.4em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis; /* A túl hosszú szöveg végén "..." lesz */
 }
 
 #articlePublicationDate {
