@@ -12,7 +12,7 @@ body {
 
 
 main {
-    max-width: 90vw;
+    max-width: min(90vw, 100ch);
     margin: 2rem auto;
 }
 
@@ -71,7 +71,8 @@ main {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.75rem;
-    gap: 5px;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 #articleAuthorName {
@@ -91,14 +92,14 @@ main {
 #articleTitle {
     font-size: 1.85rem;
     font-weight: bold;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
     overflow-wrap: anywhere;
 }
 
 #articleContent {
     font-size: 1.2rem;
     color: #475569;
-    line-height: 1.35;
+    line-height: 1.6;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
 }
