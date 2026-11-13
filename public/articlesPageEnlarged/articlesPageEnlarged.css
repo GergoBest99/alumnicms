@@ -1,0 +1,17 @@
+body {
+    background-color: #f8fafc;
+}
+
+#container {
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    background-image: radial-gradient(#e2e8f0 1.6px, transparent 1.6px);
+    background-size: 24px 24px;
+}
+
+
+main {
+    max-width: 90vw;
+    margin: 2rem auto;
+}
