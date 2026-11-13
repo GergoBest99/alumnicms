@@ -296,7 +296,7 @@ app.get('/api/get/szakok', async (req, res) => {
 });
 
 // Felhasználók lekérdezése a táblázat számára a szakok és a privát adatok táblával összekötve
-app.get('/api/get/felhasznalok', async (req, res) => {
+app.get('/api/get/felhasznalok', requireLogin, async (req, res) => {
     try {
         const query = `
             SELECT
@@ -426,7 +426,7 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
     }
 });
 
-app.get('/api/get/cikkek', async (req, res) => {
+app.get('/api/get/cikkek', requireLogin, async (req, res) => {
     try {
         const query = `
             SELECT
@@ -477,7 +477,7 @@ app.post('/api/post/cikk', requireLogin, async (req, res) => {
     }
 });
 
-app.get('/api/get/cikk', async (req, res) => {
+app.get('/api/get/cikk', requireLogin, async (req, res) => {
     const articleId = parseArticleId(req.query.id || req.query.articleid);
     if (!articleId) {
         return res.status(400).json({
