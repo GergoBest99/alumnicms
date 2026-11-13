@@ -36,14 +36,14 @@ const registerLimiter = rateLimit({
     message: { message: "Túl sok regisztrációs kísérlet történt erről a hálózatról. Kérjük, próbálja meg később." }
 });
 
-async function sendJsonToFrontend(res, sql, params = []) {
-    try {
-        const data = await DM.runQuery(sql, params);
-        res.json(data);
-    } catch (err) {
-        console.error("Error sending JSON to frontend:", err);
-        res.status(500).json({ message: "Adatbázis hiba: " + err.message });
+// A next() engedi tovább a kérést a tényleges végpontra (GET/POST) — ha nem jut el idáig, az már nem fut le.
+function requireLogin(req, res, next) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: "A művelethez be kell jelentkezned!"
+        });
     }
+    next();
 }
 
 function validateRegistration(data) {
@@ -96,6 +96,60 @@ function validateRegistration(data) {
     // minden rendben
     return null;
 }
+
+function parseArticleId(rawId) {
+    const id = Number(rawId);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function validateArticle(data) {
+    const { cim, tartalom } = data || {};
+
+    if (typeof cim !== 'string' || !cim.trim() || typeof tartalom !== 'string' || !tartalom.trim()) {
+        return "A cím és a tartalom kitöltése kötelező!";
+    }
+
+    if (cim.trim().length > 128) {
+        return "A cím nem lehet hosszabb 128 karakternél!";
+    }
+
+    if (tartalom.trim().length > 10000) {
+        return "A tartalom nem lehet hosszabb 10 000 karakternél!";
+    }
+
+    return null;
+}
+
+function canUserModifyArticle(req, authorId) {
+    // a Boolean azért kell hogy ne legyen undefined és ez miatt visszatudjon adni vagy igazat vagy hamisat
+    const isOwner = Boolean(req.session.userId) && Number(authorId) === Number(req.session.userId);
+    const isAdmin = req.session.role === 'admin';
+    return isOwner || isAdmin;
+}
+
+async function verifyArticlePermission(req, res, articleId) {
+    const { rows } = await DM.runQuery(
+        'SELECT FelhasznaloId FROM cikkek WHERE Id = ?',
+        [articleId]
+    );
+
+    if (!rows || rows.length === 0) {
+        res.status(404).json({
+            message: "A cikk nem található."
+        });
+        return false;
+    }
+
+    if (!canUserModifyArticle(req, rows[0].FelhasznaloId)) {
+        res.status(403).json({
+            message: "Nincs jogosultságod ehhez a művelethez!"
+        });
+        return false;
+    }
+
+    return true;
+}
+
 
 app.post('/api/auth/register', registerLimiter, async (req, res) => {
     const isValidationError = validateRegistration(req.body || {});
@@ -173,7 +227,9 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
 
     } catch (err) {
         console.error("Registration error:", err);
-        res.status(500).json({ message: "Szerverhiba történt a regisztráció során." });
+        res.status(500).json({
+            message: "Szerverhiba történt a regisztráció során."
+        });
     }
 });
 
@@ -279,13 +335,7 @@ app.get('/api/get/felhasznalok', async (req, res) => {
     }
 });
 
-app.get('/api/get/user-data', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "Nem bejelentkezett felhasználó!"
-        });
-    }
-
+app.get('/api/get/user-data', requireLogin, async (req, res) => {
     try {
         const query = `
             SELECT 
@@ -336,11 +386,7 @@ app.get('/api/get/is-logged-in', (req, res) => {
     });
 });
 
-app.post('/api/post/update-profile', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({ message: "Nincs bejelentkezve!" });
-    }
-
+app.post('/api/post/update-profile', requireLogin, async (req, res) => {
     const { email, telefonszam, lakcim, iranyitoszam, varos, orszag, jelszo } = req.body;
 
     try {
@@ -369,7 +415,9 @@ app.post('/api/post/update-profile', async (req, res) => {
 
         await DM.runExecute(sql, params, req);
 
-        res.json({ message: "Profil sikeresen frissítve!" });
+        res.json({
+            message: "Profil sikeresen frissítve!"
+        });
     } catch (err) {
         console.error("Hiba a profil mentésekor:", err);
         res.status(500).json({
@@ -381,7 +429,7 @@ app.post('/api/post/update-profile', async (req, res) => {
 app.get('/api/get/cikkek', async (req, res) => {
     try {
         const query = `
-            SELECT 
+            SELECT
                 cikkek.Id,
                 cikkek.Cim,
                 cikkek.Tartalom,
@@ -402,30 +450,11 @@ app.get('/api/get/cikkek', async (req, res) => {
     }
 });
 
-app.post('/api/post/cikk', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "A cikk beküldéséhez be kell jelentkezned!"
-        });
-    }
-
-    const { cim, tartalom } = req.body || {};
-    
-    if (!cim || !cim.trim() || !tartalom || !tartalom.trim()) {
+app.post('/api/post/cikk', requireLogin, async (req, res) => {
+    const validationError = validateArticle(req.body);
+    if (validationError) {
         return res.status(400).json({
-            message: "A cím és a tartalom kitöltése kötelező!"
-        });
-    }
-
-    if (cim.length > 128) {
-        return res.status(400).json({
-            message: "A cím nem lehet hosszabb 128 karakternél!"
-        });
-    }
-
-    if (tartalom.length > 10000) {
-        return res.status(400).json({
-            message: "A tartalom nem lehet hosszabb 10 000 karakternél!"
+            message: validationError
         });
     }
 
@@ -434,10 +463,9 @@ app.post('/api/post/cikk', async (req, res) => {
             INSERT INTO cikkek (Cim, Tartalom, KozzetetelDatum, FelhasznaloId)
             VALUES (?, ?, CURDATE(), ?)
         `;
-        const params = [cim.trim(), tartalom.trim(), req.session.userId];
+        const params = [req.body.cim.trim(), req.body.tartalom.trim(), req.session.userId];
 
         await DM.runExecute(sql, params, req);
-
         res.status(201).json({
             message: "Cikk sikeresen közzétéve!"
         });
@@ -450,9 +478,8 @@ app.post('/api/post/cikk', async (req, res) => {
 });
 
 app.get('/api/get/cikk', async (req, res) => {
-    const articleId = Number(req.query.id || req.query.articleid);
-
-    if (!Number.isInteger(articleId) || articleId <= 0) {
+    const articleId = parseArticleId(req.query.id || req.query.articleid);
+    if (!articleId) {
         return res.status(400).json({
             message: "Érvénytelen cikk azonosító!"
         });
@@ -481,13 +508,9 @@ app.get('/api/get/cikk', async (req, res) => {
         }
 
         const article = rows[0];
-        // a Boolean azért kell hogy ne legyen undefined és ez miatt visszatudjon adni vagy igazat vagy hamisat
-        const isOwner = Boolean(req.session.userId) && Number(article.FelhasznaloId) === Number(req.session.userId);
-        const isAdmin = req.session.role === 'admin';
-
         res.json({
             ...article,
-            canModify: isOwner || isAdmin
+            canModify: canUserModifyArticle(req, article.FelhasznaloId)
         });
     } catch (err) {
         console.error("Hiba a cikk lekérésekor:", err);
@@ -497,71 +520,26 @@ app.get('/api/get/cikk', async (req, res) => {
     }
 });
 
-app.post('/api/post/update-cikk', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "A cikk módosításához be kell jelentkezned!"
-        });
-    }
-
-    const { id, cim, tartalom } = req.body || {};
-    const articleId = Number(id);
-
-    if (!Number.isInteger(articleId) || articleId <= 0) {
+app.post('/api/post/update-cikk', requireLogin, async (req, res) => {
+    const articleId = parseArticleId(req.body?.id);
+    if (!articleId) {
         return res.status(400).json({
             message: "Érvénytelen cikk azonosító!"
         });
     }
 
-    if (typeof cim !== 'string' || !cim.trim() || typeof tartalom !== 'string' || !tartalom.trim()) {
+    const validationError = validateArticle(req.body);
+    if (validationError) {
         return res.status(400).json({
-            message: "A cím és a tartalom kitöltése kötelező!"
-        });
-    }
-
-    const trimmedTitle = cim.trim();
-    const trimmedContent = tartalom.trim();
-
-    if (trimmedTitle.length > 128) {
-        return res.status(400).json({
-            message: "A cím nem lehet hosszabb 128 karakternél!"
-        });
-    }
-
-    if (trimmedContent.length > 10000) {
-        return res.status(400).json({
-            message: "A tartalom nem lehet hosszabb 10 000 karakternél!"
+            message: validationError
         });
     }
 
     try {
-        const { rows } = await DM.runQuery(
-            'SELECT FelhasznaloId FROM cikkek WHERE Id = ?',
-            [articleId]
-        );
+        if (!await verifyArticlePermission(req, res, articleId)) return;
 
-        if (!rows || rows.length === 0) {
-            return res.status(404).json({
-                message: "A cikk nem található."
-            });
-        }
-
-        const isOwner = Number(rows[0].FelhasznaloId) === Number(req.session.userId);
-        const isAdmin = req.session.role === 'admin';
-
-        if (!isOwner && !isAdmin) {
-            return res.status(403).json({
-                message: "Nincs jogosultságod a cikk módosításához!"
-            });
-        }
-
-        const sql = `
-            UPDATE cikkek
-            SET Cim = ?, Tartalom = ?
-            WHERE Id = ?
-        `;
-
-        await DM.runExecute(sql, [trimmedTitle, trimmedContent, articleId], req);
+        const sql = `UPDATE cikkek SET Cim = ?, Tartalom = ? WHERE Id = ?`;
+        await DM.runExecute(sql, [req.body.cim.trim(), req.body.tartalom.trim(), articleId], req);
 
         res.json({
             message: "Cikk sikeresen módosítva!"
@@ -574,44 +552,18 @@ app.post('/api/post/update-cikk', async (req, res) => {
     }
 });
 
-app.post('/api/post/delete-cikk', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "A cikk törléséhez be kell jelentkezned!"
-        });
-    }
-
-    const articleId = Number(req.body?.id);
-
-    if (!Number.isInteger(articleId) || articleId <= 0) {
+app.post('/api/post/delete-cikk', requireLogin, async (req, res) => {
+    const articleId = parseArticleId(req.body?.id);
+    if (!articleId) {
         return res.status(400).json({
             message: "Érvénytelen cikk azonosító!"
         });
     }
 
     try {
-        const { rows } = await DM.runQuery(
-            'SELECT FelhasznaloId FROM cikkek WHERE Id = ?',
-            [articleId]
-        );
-
-        if (!rows || rows.length === 0) {
-            return res.status(404).json({
-                message: "A cikk nem található."
-            });
-        }
-
-        const isOwner = Number(rows[0].FelhasznaloId) === Number(req.session.userId);
-        const isAdmin = req.session.role === 'admin';
-
-        if (!isOwner && !isAdmin) {
-            return res.status(403).json({
-                message: "Nincs jogosultságod a cikk törléséhez!"
-            });
-        }
+        if (!await verifyArticlePermission(req, res, articleId)) return;
 
         await DM.runExecute('DELETE FROM cikkek WHERE Id = ?', [articleId], req);
-
         res.json({
             message: "Cikk sikeresen törölve!"
         });
