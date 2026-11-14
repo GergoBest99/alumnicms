@@ -1,17 +1,15 @@
 const express = require('express');
+const session = require('express-session');
+const rateLimit = require('express-rate-limit');
+const DataModule = require("./datamodule");
+
 const app = express();
+const port = 3000;
+const DM = new DataModule({});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-const session = require('express-session');
-const DataModule = require("./datamodule");
-const rateLimit = require('express-rate-limit');
-
-const port = 3000;
-
 app.use(express.static('public'));
-const DM = new DataModule({});
 
 app.use(session({
     secret: 'Nj!7,dtS6!V$FhJS-3MkP{$y=pFH$:nGx#YDp,96TzejVT2isjm27T:=M;iWe[er',
@@ -25,30 +23,37 @@ app.use(session({
 }));
 
 // a header-ök kikapcsolva, hogy a szerver ne adja vissza, hogy mennyi próba van összesen, mennyi van hátra és mikor jár le az idő
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 5,
-    standardHeaders: false,
-    legacyHeaders: false,
-    message: { message: "Túl sok sikertelen bejelentkezési kísérlet. Kérjük, próbálja meg később." }
-});
+function createAuthLimiter(message) {
+    return rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 5,
+        standardHeaders: false,
+        legacyHeaders: false,
+        message: { message }
+    });
+}
 
-const registerLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 5,
-    standardHeaders: false,
-    legacyHeaders: false,
-    message: { message: "Túl sok regisztrációs kísérlet történt erről a hálózatról. Kérjük, próbálja meg később." }
-});
+const loginLimiter = createAuthLimiter("Túl sok sikertelen bejelentkezési kísérlet. Kérjük, próbálja meg később.");
+const registerLimiter = createAuthLimiter("Túl sok regisztrációs kísérlet történt erről a hálózatról. Kérjük, próbálja meg később.");
+
+function sendMessage(res, status, message) {
+    return res.status(status).json({ message });
+}
 
 // A next() engedi tovább a kérést a tényleges végpontra (GET/POST) — ha nem jut el idáig, az már nem fut le.
 function requireLogin(req, res, next) {
     if (!req.session.userId) {
-        return res.status(401).json({
-            message: "A művelethez be kell jelentkezned!"
-        });
+        return sendMessage(res, 401, "A művelethez be kell jelentkezned!");
     }
     next();
+}
+
+function validatePassword(password) {
+    const jelszoRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+    if (typeof password !== 'string' || !jelszoRegex.test(password)) {
+        return "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt, nagybetűt, számot és speciális karaktert!";
+    }
+    return null;
 }
 
 function validateRegistration(data) {
@@ -58,7 +63,7 @@ function validateRegistration(data) {
     } = data;
     
     if (
-        !email || !jelszo || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim || 
+        !email || !jelszo || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim ||
         !iranyitoszam || !varos || !orszag || !szerepkor
     ) {
         return "Minden mező kitöltése kötelező!";
@@ -72,9 +77,9 @@ function validateRegistration(data) {
         return "Érvénytelen e-mail cím! Csak kisbetűket, számokat, illetve kötőjelet, pontot vagy aláhúzást tartalmazhat.";
     }
     
-    const jelszoRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
-    if (!jelszoRegex.test(jelszo)) {
-        return "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt, nagybetűt, számot és speciális karaktert!";
+    const passwordError = validatePassword(jelszo);
+    if (passwordError) {
+        return passwordError;
     }
     
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
@@ -92,7 +97,7 @@ function validateRegistration(data) {
     }
 
     if (
-        email.length > 50 || vezeteknev.length > 30 || keresztnev.length > 30 || varos.length > 30 || 
+        email.length > 50 || vezeteknev.length > 30 || keresztnev.length > 30 || varos.length > 30 ||
         orszag.length > 30 || lakcim.length > 40
     ) {
         return "Egyes mezők túllépik a megengedett maximális hosszt!";
@@ -139,29 +144,22 @@ async function verifyArticlePermission(req, res, articleId) {
     );
 
     if (!rows || rows.length === 0) {
-        res.status(404).json({
-            message: "A cikk nem található."
-        });
+        sendMessage(res, 404, "A cikk nem található.");
         return false;
     }
 
     if (!canUserModifyArticle(req, rows[0].FelhasznaloId)) {
-        res.status(403).json({
-            message: "Nincs jogosultságod ehhez a művelethez!"
-        });
+        sendMessage(res, 403, "Nincs jogosultságod ehhez a művelethez!");
         return false;
     }
 
     return true;
 }
 
-
 app.post('/api/auth/register', registerLimiter, async (req, res) => {
-    const isValidationError = validateRegistration(req.body || {});
-    if (isValidationError) {
-        return res.status(400).json({
-            message: isValidationError
-        });
+    const validationError = validateRegistration(req.body || {});
+    if (validationError) {
+        return sendMessage(res, 400, validationError);
     }
 
     const {
@@ -174,9 +172,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
     try {
         const { rows } = await DM.runQuery('SELECT Id FROM szemely WHERE Email = ?', [email]);
         if (rows.length > 0) {
-            return res.status(409).json({
-                message: "Ez az email cím már regisztrálva van!"
-            });
+            return sendMessage(res, 409, "Ez az email cím már regisztrálva van!");
         }
 
         const passwordHash = await DataModule.generatePasswordHash(jelszo);
@@ -187,26 +183,16 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
                 Telefonszam, Jelszo, SzuletesiIdo, Lakcim, Iranyitoszam,
                 Varos, Orszag, VegzesEve, ProfilkepId, SzakId, OsztalyId
             ) VALUES (
-                         0, ?, ?, ?, ?,
-                         ?, ?, ?, ?, ?,
-                         ?, ?, ?, 0, ?, NULL
-                     )
+                0, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, 0, ?, NULL
+            )
         `;
 
         const params = [
-            szerepkor,
-            vezeteknev,
-            keresztnev,
-            email,
-            cleanPhone,
-            passwordHash,
-            szuletesiIdo,
-            lakcim,
-            iranyitoszam,
-            varos,
-            orszag,
-            vegzesEve,
-            szakId
+            szerepkor, vezeteknev, keresztnev, email,
+            cleanPhone, passwordHash, szuletesiIdo, lakcim, iranyitoszam,
+            varos, orszag, vegzesEve, szakId
         ];
 
         const insertUserResult = await DM.runExecute(sql, params, req);
@@ -214,12 +200,8 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
 
         const privatSql = `
             INSERT INTO privatadatok (
-                FelhasznaloId,
-                EmailPublikus,
-                TelefonszamPublikus,
-                LakcimPublikus,
-                IranyitoszamPublikus,
-                VarosPublikus
+                FelhasznaloId, EmailPublikus, TelefonszamPublikus,
+                LakcimPublikus, IranyitoszamPublikus, VarosPublikus
             ) VALUES (?, 0, 0, 0, 0, 0)
         `;
 
@@ -229,12 +211,9 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
             message: "Sikeres regisztráció! A fiók jóváhagyásra vár.",
             email: email
         });
-
     } catch (err) {
         console.error("Registration error:", err);
-        res.status(500).json({
-            message: "Szerverhiba történt a regisztráció során."
-        });
+        sendMessage(res, 500, "Szerverhiba történt a regisztráció során.");
     }
 });
 
@@ -250,7 +229,8 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
 
     try {
         const { rows } = await DM.runQuery(
-            'SELECT Id, Jelszo, Aktiv, Szerepkor FROM szemely WHERE Email = ?', [email]
+            'SELECT Id, Jelszo, Aktiv, Szerepkor FROM szemely WHERE Email = ?',
+            [email]
         );
         const user = rows?.[0];
 
@@ -288,7 +268,6 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
                 role: user.Szerepkor
             });
         });
-
     } catch (err) {
         console.error("Login error:", err);
         res.status(500).json({
@@ -304,9 +283,7 @@ app.get('/api/get/szakok', async (req, res) => {
         res.json({ rows });
     } catch (err) {
         console.error("Hiba a szakok lekérésekor:", err);
-        res.status(500).json({
-            message: "Nem sikerült betölteni a szakokat."
-        });
+        sendMessage(res, 500, "Nem sikerült betölteni a szakokat.");
     }
 });
 
@@ -335,18 +312,15 @@ app.get('/api/get/felhasznalok', requireLogin, async (req, res) => {
                 privatadatok.IranyitoszamPublikus,
                 privatadatok.VarosPublikus
             FROM szemely
-                     LEFT JOIN szakok ON szemely.SzakId = szakok.Id
-                     LEFT JOIN privatadatok ON szemely.Id = privatadatok.FelhasznaloId
+                LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+                LEFT JOIN privatadatok ON szemely.Id = privatadatok.FelhasznaloId
         `;
 
         const data = await DM.runQuery(query);
         res.json(data);
-
     } catch (err) {
         console.error("Hiba a felhasználók lekérdezésekor:", err);
-        res.status(500).json({
-            message: "Adatbázis hiba történt a felhasználók betöltése közben."
-        });
+        sendMessage(res, 500, "Adatbázis hiba történt a felhasználók betöltése közben.");
     }
 });
 
@@ -373,17 +347,13 @@ app.get('/api/get/user-data', requireLogin, async (req, res) => {
         const { rows } = await DM.runQuery(query, [req.session.userId]);
 
         if (!rows || rows.length === 0) {
-            return res.status(404).json({
-                message: "Felhasználó nem található."
-            });
+            return sendMessage(res, 404, "Felhasználó nem található.");
         }
         
         res.json(rows[0]);
     } catch (err) {
         console.error("Hiba a profil adatok lekérésekor:", err);
-        res.status(500).json({
-            message: "Adatbázis hiba történt az adatok lekérésekor."
-        });
+        sendMessage(res, 500, "Adatbázis hiba történt az adatok lekérésekor.");
     }
 });
 
@@ -410,14 +380,10 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
         `;
         const params = [email, telefonszam, lakcim, iranyitoszam, varos, orszag];
 
-        if (jelszo && jelszo.trim().length > 0) {
-            const jelszoRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
-
-            if (!jelszoRegex.test(jelszo)) {
-                return res.status(400).json({
-                    message: "A jelszónak legalább 10 karakterből kell állnia, és tartalmaznia kell kisbetűt," +
-                        " nagybetűt, számot és speciális karaktert!"
-                });
+        if (jelszo && String(jelszo).trim().length > 0) {
+            const passwordError = validatePassword(jelszo);
+            if (passwordError) {
+                return sendMessage(res, 400, passwordError);
             }
 
             const hash = await DataModule.generatePasswordHash(jelszo);
@@ -429,15 +395,10 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
         params.push(req.session.userId);
 
         await DM.runExecute(sql, params, req);
-
-        res.json({
-            message: "Profil sikeresen frissítve!"
-        });
+        sendMessage(res, 200, "Profil sikeresen frissítve!");
     } catch (err) {
         console.error("Hiba a profil mentésekor:", err);
-        res.status(500).json({
-            message: "Nem sikerült menteni a módosításokat."
-        });
+        sendMessage(res, 500, "Nem sikerült menteni a módosításokat.");
     }
 });
 
@@ -459,18 +420,14 @@ app.get('/api/get/cikkek', requireLogin, async (req, res) => {
         res.json(rows);
     } catch (err) {
         console.error("Hiba a cikkek lekérésekor:", err);
-        res.status(500).json({
-            message: "Nem sikerült betölteni a cikkeket."
-        });
+        sendMessage(res, 500, "Nem sikerült betölteni a cikkeket.");
     }
 });
 
 app.post('/api/post/cikk', requireLogin, async (req, res) => {
     const validationError = validateArticle(req.body);
     if (validationError) {
-        return res.status(400).json({
-            message: validationError
-        });
+        return sendMessage(res, 400, validationError);
     }
 
     try {
@@ -481,23 +438,17 @@ app.post('/api/post/cikk', requireLogin, async (req, res) => {
         const params = [req.body.cim.trim(), req.body.tartalom.trim(), req.session.userId];
 
         await DM.runExecute(sql, params, req);
-        res.status(201).json({
-            message: "Cikk sikeresen közzétéve!"
-        });
+        sendMessage(res, 201, "Cikk sikeresen közzétéve!");
     } catch (err) {
         console.error("Hiba a cikk mentésekor:", err);
-        res.status(500).json({
-            message: "Szerverhiba történt a cikk mentése során."
-        });
+        sendMessage(res, 500, "Szerverhiba történt a cikk mentése során.");
     }
 });
 
 app.get('/api/get/cikk', requireLogin, async (req, res) => {
     const articleId = parseArticleId(req.query.id || req.query.articleid);
     if (!articleId) {
-        return res.status(400).json({
-            message: "Érvénytelen cikk azonosító!"
-        });
+        return sendMessage(res, 400, "Érvénytelen cikk azonosító!");
     }
 
     try {
@@ -517,9 +468,7 @@ app.get('/api/get/cikk', requireLogin, async (req, res) => {
         const { rows } = await DM.runQuery(query, [articleId]);
 
         if (!rows || rows.length === 0) {
-            return res.status(404).json({
-                message: "A cikk nem található."
-            });
+            return sendMessage(res, 404, "A cikk nem található.");
         }
 
         const article = rows[0];
@@ -529,25 +478,19 @@ app.get('/api/get/cikk', requireLogin, async (req, res) => {
         });
     } catch (err) {
         console.error("Hiba a cikk lekérésekor:", err);
-        res.status(500).json({
-            message: "Nem sikerült betölteni a cikket."
-        });
+        sendMessage(res, 500, "Nem sikerült betölteni a cikket.");
     }
 });
 
 app.post('/api/post/update-cikk', requireLogin, async (req, res) => {
     const articleId = parseArticleId(req.body?.id);
     if (!articleId) {
-        return res.status(400).json({
-            message: "Érvénytelen cikk azonosító!"
-        });
+        return sendMessage(res, 400, "Érvénytelen cikk azonosító!");
     }
 
     const validationError = validateArticle(req.body);
     if (validationError) {
-        return res.status(400).json({
-            message: validationError
-        });
+        return sendMessage(res, 400, validationError);
     }
 
     try {
@@ -556,37 +499,27 @@ app.post('/api/post/update-cikk', requireLogin, async (req, res) => {
         const sql = `UPDATE cikkek SET Cim = ?, Tartalom = ? WHERE Id = ?`;
         await DM.runExecute(sql, [req.body.cim.trim(), req.body.tartalom.trim(), articleId], req);
 
-        res.json({
-            message: "Cikk sikeresen módosítva!"
-        });
+        sendMessage(res, 200, "Cikk sikeresen módosítva!");
     } catch (err) {
         console.error("Hiba a cikk módosításakor:", err);
-        res.status(500).json({
-            message: "Szerverhiba történt a cikk módosítása során."
-        });
+        sendMessage(res, 500, "Szerverhiba történt a cikk módosítása során.");
     }
 });
 
 app.post('/api/post/delete-cikk', requireLogin, async (req, res) => {
     const articleId = parseArticleId(req.body?.id);
     if (!articleId) {
-        return res.status(400).json({
-            message: "Érvénytelen cikk azonosító!"
-        });
+        return sendMessage(res, 400, "Érvénytelen cikk azonosító!");
     }
 
     try {
         if (!await verifyArticlePermission(req, res, articleId)) return;
 
         await DM.runExecute('DELETE FROM cikkek WHERE Id = ?', [articleId], req);
-        res.json({
-            message: "Cikk sikeresen törölve!"
-        });
+        sendMessage(res, 200, "Cikk sikeresen törölve!");
     } catch (err) {
         console.error("Hiba a cikk törlésekor:", err);
-        res.status(500).json({
-            message: "Szerverhiba történt a cikk törlése során."
-        });
+        sendMessage(res, 500, "Szerverhiba történt a cikk törlése során.");
     }
 });
 
