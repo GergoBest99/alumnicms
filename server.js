@@ -56,50 +56,84 @@ function validatePassword(password) {
     return null;
 }
 
-function validateRegistration(data) {
-    const {
-        email, jelszo, vezeteknev, keresztnev, telefonszam,
-        szuletesiIdo, lakcim, iranyitoszam, varos, orszag, szerepkor
-    } = data;
-    
+function validateContactInfo(data) {
+    const { email, telefonszam, lakcim, iranyitoszam, varos, orszag } = data || {};
+
     if (
-        !email || !jelszo || !vezeteknev || !keresztnev || !telefonszam || !szuletesiIdo || !lakcim ||
-        !iranyitoszam || !varos || !orszag || !szerepkor
+        typeof email !== 'string' || !email.trim() ||
+        !telefonszam || !String(telefonszam).trim() ||
+        typeof lakcim !== 'string' || !lakcim.trim() ||
+        !iranyitoszam ||
+        typeof varos !== 'string' || !varos.trim() ||
+        typeof orszag !== 'string' || !orszag.trim()
     ) {
         return "Minden mező kitöltése kötelező!";
     }
-    
-    if (szerepkor !== 'diak' && szerepkor !== 'tanar') {
-        return "A szerepkör csak 'diak' vagy 'tanar' lehet!";
-    }
-    
+
     if (!/^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
         return "Érvénytelen e-mail cím! Csak kisbetűket, számokat, illetve kötőjelet, pontot vagy aláhúzást tartalmazhat.";
     }
-    
-    const passwordError = validatePassword(jelszo);
-    if (passwordError) {
-        return passwordError;
-    }
-    
+
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
     if (cleanPhone.length !== 11 || (!cleanPhone.startsWith('06') && !cleanPhone.startsWith('36'))) {
         return "A telefonszámnak 11 számjegyűnek kell lennie és '06' vagy '36'-tal kell kezdődnie!";
     }
-    
+
     const zip = Number(iranyitoszam);
     if (!Number.isInteger(zip) || zip < 1000 || zip > 9999) {
         return "Az irányítószámnak 4 számjegyűnek kell lennie (1000–9999)!";
     }
-    
+
+    if (email.length > 50 || lakcim.length > 40 || varos.length > 30 || orszag.length > 30) {
+        return "Egyes mezők túllépik a megengedett maximális hosszt!";
+    }
+
+    return null;
+}
+
+function validateProfileUpdate(data) {
+    const contactError = validateContactInfo(data);
+    if (contactError) {
+        return contactError;
+    }
+
+    const { jelszo } = data || {};
+    if (jelszo && String(jelszo).trim().length > 0) {
+        const passwordError = validatePassword(jelszo);
+        if (passwordError) {
+            return passwordError;
+        }
+    }
+
+    return null;
+}
+
+function validateRegistration(data) {
+    const { jelszo, vezeteknev, keresztnev, szuletesiIdo, szerepkor } = data || {};
+
+    if (!jelszo || !vezeteknev || !keresztnev || !szuletesiIdo || !szerepkor) {
+        return "Minden mező kitöltése kötelező!";
+    }
+
+    const contactError = validateContactInfo(data);
+    if (contactError) {
+        return contactError;
+    }
+
+    if (szerepkor !== 'diak' && szerepkor !== 'tanar') {
+        return "A szerepkör csak 'diak' vagy 'tanar' lehet!";
+    }
+
+    const passwordError = validatePassword(jelszo);
+    if (passwordError) {
+        return passwordError;
+    }
+
     if (!/^\d{4}-\d{2}-\d{2}$/.test(szuletesiIdo) || isNaN(Date.parse(szuletesiIdo)) || new Date(szuletesiIdo) > new Date()) {
         return "Érvénytelen születési idő (ÉÉÉÉ-HH-NN formátum szükséges, és nem lehet jövőbeli dátum)!";
     }
 
-    if (
-        email.length > 50 || vezeteknev.length > 30 || keresztnev.length > 30 || varos.length > 30 ||
-        orszag.length > 30 || lakcim.length > 40
-    ) {
+    if (vezeteknev.length > 30 || keresztnev.length > 30) {
         return "Egyes mezők túllépik a megengedett maximális hosszt!";
     }
 
@@ -372,20 +406,29 @@ app.get('/api/get/is-logged-in', (req, res) => {
 });
 
 app.post('/api/post/update-profile', requireLogin, async (req, res) => {
+    const validationError = validateProfileUpdate(req.body);
+    if (validationError) {
+        return sendMessage(res, 400, validationError);
+    }
+
     const { email, telefonszam, lakcim, iranyitoszam, varos, orszag, jelszo } = req.body;
+    const cleanPhone = String(telefonszam).replace(/\D/g, '');
 
     try {
+        const { rows } = await DM.runQuery(
+            'SELECT Id FROM szemely WHERE Email = ? AND Id != ?',
+            [email, req.session.userId]
+        );
+        if (rows.length > 0) {
+            return sendMessage(res, 409, "Ez az email cím már regisztrálva van!");
+        }
+
         let sql = `
             UPDATE szemely SET Email = ?, Telefonszam = ?, Lakcim = ?, Iranyitoszam = ?, Varos = ?, Orszag = ?
         `;
-        const params = [email, telefonszam, lakcim, iranyitoszam, varos, orszag];
+        const params = [email, cleanPhone, lakcim.trim(), Number(iranyitoszam), varos.trim(), orszag.trim()];
 
         if (jelszo && String(jelszo).trim().length > 0) {
-            const passwordError = validatePassword(jelszo);
-            if (passwordError) {
-                return sendMessage(res, 400, passwordError);
-            }
-
             const hash = await DataModule.generatePasswordHash(jelszo);
             sql += `, Jelszo = ? `;
             params.push(hash);
