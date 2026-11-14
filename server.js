@@ -16,7 +16,12 @@ const DM = new DataModule({});
 app.use(session({
     secret: 'Nj!7,dtS6!V$FhJS-3MkP{$y=pFH$:nGx#YDp,96TzejVT2isjm27T:=M;iWe[er',
     resave: false,
-    saveUninitialized: true
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false // HTTPS szerveren ez legyen true
+    }
 }));
 
 // a header-ök kikapcsolva, hogy a szerver ne adja vissza, hogy mennyi próba van összesen, mennyi van hátra és mikor jár le az idő
@@ -265,13 +270,23 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
             });
         }
 
-        req.session.userId = user.Id;
-        req.session.role = user.Szerepkor;
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error("Session regenerate error:", err);
+                return res.status(500).json({
+                    valid: false,
+                    message: "Szerverhiba történt a bejelentkezés során."
+                });
+            }
 
-        res.json({
-            valid: true,
-            message: "Sikeres bejelentkezés!",
-            role: user.Szerepkor
+            req.session.userId = user.Id;
+            req.session.role = user.Szerepkor;
+
+            res.json({
+                valid: true,
+                message: "Sikeres bejelentkezés!",
+                role: user.Szerepkor
+            });
         });
 
     } catch (err) {
