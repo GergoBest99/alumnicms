@@ -15,7 +15,6 @@ async function initFormFields() {
 
     if (!response.ok) {
         errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
-        
         return;
     }
 
@@ -32,6 +31,11 @@ async function initFormFields() {
     document.getElementById("orszagField").value = user.Orszag ?? '';
     document.getElementById("szakNeveField").value = user.SzakNev ?? 'Nincs megadva';
     document.getElementById("vegzesEveField").value = user.VegzesEve ?? '';
+    document.getElementById("emailPublikusField").checked = user.EmailPublikus === 1;
+    document.getElementById("telefonszamPublikusField").checked = user.TelefonszamPublikus === 1;
+    document.getElementById("lakcimPublikusField").checked = user.LakcimPublikus === 1;
+    document.getElementById("iranyitoszamPublikusField").checked = user.IranyitoszamPublikus === 1;
+    document.getElementById("varosPublikusField").checked = user.VarosPublikus === 1;
 }
 
 function initPasswordToggle() {
@@ -92,7 +96,12 @@ function initProfileSubmit() {
             iranyitoszam: document.getElementById("iranyitoszamField").value.trim(),
             varos: document.getElementById("varosField").value.trim(),
             orszag: document.getElementById("orszagField").value.trim(),
-            jelszo: jelszo.trim()
+            jelszo: jelszo.trim(),
+            emailPublikus: document.getElementById("emailPublikusField").checked,
+            telefonszamPublikus: document.getElementById("telefonszamPublikusField").checked,
+            lakcimPublikus: document.getElementById("lakcimPublikusField").checked,
+            iranyitoszamPublikus: document.getElementById("iranyitoszamPublikusField").checked,
+            varosPublikus: document.getElementById("varosPublikusField").checked
         };
 
         submitBtn.disabled = true;

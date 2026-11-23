@@ -367,7 +367,7 @@ app.get('/api/get/felhasznalok', requireLogin, async (req, res) => {
 app.get('/api/get/user-data', requireLogin, async (req, res) => {
     try {
         const query = `
-            SELECT 
+            SELECT
                 szemely.Vezeteknev,
                 szemely.Keresztnev,
                 szemely.Email,
@@ -378,9 +378,15 @@ app.get('/api/get/user-data', requireLogin, async (req, res) => {
                 szemely.Varos,
                 szemely.Orszag,
                 szemely.VegzesEve,
-                szakok.Nev AS SzakNev
+                szakok.Nev AS SzakNev,
+                COALESCE(privatadatok.EmailPublikus, 0) AS EmailPublikus,
+                COALESCE(privatadatok.TelefonszamPublikus, 0) AS TelefonszamPublikus,
+                COALESCE(privatadatok.LakcimPublikus, 0) AS LakcimPublikus,
+                COALESCE(privatadatok.IranyitoszamPublikus, 0) AS IranyitoszamPublikus,
+                COALESCE(privatadatok.VarosPublikus, 0) AS VarosPublikus
             FROM szemely
-            LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+                     LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+                     LEFT JOIN privatadatok ON szemely.Id = privatadatok.FelhasznaloId
             WHERE szemely.Id = ?
         `;
 
@@ -389,7 +395,7 @@ app.get('/api/get/user-data', requireLogin, async (req, res) => {
         if (!rows || rows.length === 0) {
             return sendMessage(res, 404, "Felhasználó nem található.");
         }
-        
+
         res.json(rows[0]);
     } catch (err) {
         console.error("Hiba a profil adatok lekérésekor:", err);
@@ -417,7 +423,10 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
         return sendMessage(res, 400, validationError);
     }
 
-    const { email, telefonszam, lakcim, iranyitoszam, varos, orszag, jelszo } = req.body;
+    const {
+        email, telefonszam, lakcim, iranyitoszam, varos, orszag, jelszo,
+        emailPublikus, telefonszamPublikus, lakcimPublikus, iranyitoszamPublikus, varosPublikus
+    } = req.body;
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
 
     try {
@@ -444,6 +453,28 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
         params.push(req.session.userId);
 
         await DM.runExecute(sql, params, req);
+
+        const privatSql = `
+            UPDATE privatadatok
+            SET EmailPublikus = ?,
+                TelefonszamPublikus = ?,
+                LakcimPublikus = ?,
+                IranyitoszamPublikus = ?,
+                VarosPublikus = ?
+            WHERE FelhasznaloId = ?
+        `;
+
+        const privatParams = [
+            emailPublikus === true ? 1 : 0,
+            telefonszamPublikus === true ? 1 : 0,
+            lakcimPublikus === true ? 1 : 0,
+            iranyitoszamPublikus === true ? 1 : 0,
+            varosPublikus === true ? 1 : 0,
+            req.session.userId
+        ];
+
+        await DM.runExecute(privatSql, privatParams, req);
+        
         sendMessage(res, 200, "Profil sikeresen frissítve!");
     } catch (err) {
         console.error("Hiba a profil mentésekor:", err);

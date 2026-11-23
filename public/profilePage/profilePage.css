@@ -74,6 +74,39 @@ body {
 }
 
 
+.labelRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.privacyToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.privacyToggle input[type="checkbox"] {
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--branding-color);
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+
+.privacyToggle input[type="checkbox"]:active {
+    transform: scale(0.8);
+}
+
+.privacyToggle input[type="checkbox"]:checked {
+    transform: scale(1.1);
+}
+
+
 #errorText {
     color: #FF0C23;
     font-size: 0.9rem;
@@ -167,5 +200,9 @@ body {
     .formGroup input,
     .formGroup select {
         font-size: calc(0.85rem * 1.25);
+    }
+    
+    .privacyToggle {
+        font-size: calc(0.8rem * 1.25);
     }
 }

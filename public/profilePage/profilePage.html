@@ -28,12 +28,24 @@
                     </div>
 
                     <div class="formGroup">
-                        <label for="emailField">E-mail cím</label>
+                        <div class="labelRow">
+                            <label for="emailField">E-mail cím</label>
+                            <label class="privacyToggle">
+                                <input type="checkbox" id="emailPublikusField" name="emailPublikus">
+                                <span>Publikus</span>
+                            </label>
+                        </div>
                         <input type="email" id="emailField" name="email">
                     </div>
-                    
+
                     <div class="formGroup">
-                        <label for="telefonszamField">Telefonszám</label>
+                        <div class="labelRow">
+                            <label for="telefonszamField">Telefonszám</label>
+                            <label class="privacyToggle">
+                                <input type="checkbox" id="telefonszamPublikusField" name="telefonszamPublikus">
+                                <span>Publikus</span>
+                            </label>
+                        </div>
                         <input type="tel" id="telefonszamField" name="telefonszam">
                     </div>
                     
@@ -43,17 +55,35 @@
                     </div>
 
                     <div class="formGroup">
-                        <label for="lakcimField">Lakcím (utca, házszám)</label>
+                        <div class="labelRow">
+                            <label for="lakcimField">Lakcím (utca, házszám)</label>
+                            <label class="privacyToggle">
+                                <input type="checkbox" id="lakcimPublikusField" name="lakcimPublikus">
+                                <span>Publikus</span>
+                            </label>
+                        </div>
                         <input type="text" id="lakcimField" name="lakcim">
                     </div>
-                    
+
                     <div class="formGroup">
-                        <label for="iranyitoszamField">Irányítószám</label>
+                        <div class="labelRow">
+                            <label for="iranyitoszamField">Irányítószám</label>
+                            <label class="privacyToggle">
+                                <input type="checkbox" id="iranyitoszamPublikusField" name="iranyitoszamPublikus">
+                                <span>Publikus</span>
+                            </label>
+                        </div>
                         <input type="number" id="iranyitoszamField" name="iranyitoszam">
                     </div>
 
                     <div class="formGroup">
-                        <label for="varosField">Város</label>
+                        <div class="labelRow">
+                            <label for="varosField">Város</label>
+                            <label class="privacyToggle">
+                                <input type="checkbox" id="varosPublikusField" name="varosPublikus">
+                                <span>Publikus</span>
+                            </label>
+                        </div>
                         <input type="text" id="varosField" name="varos">
                     </div>
                     
