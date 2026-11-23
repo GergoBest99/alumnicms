@@ -252,7 +252,7 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
 });
 
 app.post('/api/auth/login', loginLimiter, async (req, res) => {
-    const { email, jelszo } = req.body || {};
+    const { email, jelszo, rememberMe } = req.body || {};
 
     if (!email || !jelszo) {
         return res.status(400).json({
@@ -291,6 +291,12 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
                     valid: false,
                     message: "Szerverhiba történt a bejelentkezés során."
                 });
+            }
+
+            if (rememberMe === true) {
+                req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 nap
+            } else {
+                req.session.cookie.expires = false; // böngésző bezárásakor nem jár le
             }
 
             req.session.userId = user.Id;

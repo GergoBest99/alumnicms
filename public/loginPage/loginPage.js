@@ -16,7 +16,8 @@ function initLoginFunctionality() {
         
         const data = {
             email: document.getElementById("emailField").value,
-            jelszo: document.getElementById("jelszoField").value
+            jelszo: document.getElementById("jelszoField").value,
+            rememberMe: document.getElementById("rememberMeField").checked
         }
         
         submitButton.disabled = true;
