@@ -3,13 +3,13 @@
     1. Create a file in the root folder (next to server.js) named '.env'
     2. Paste the following and replace the placeholders:
 
-    EMAIL_USER=your.project.email@gmail.com
-    EMAIL_PASS=your16charapppassword
+    EMAIL_USER=youremail@gmail.com
+    EMAIL_PASS=aaaa aaaa aaaa aaaa
     SESSION_SECRET='any_long_random_secret_string'
 
     Notes:
-    - Do NOT put quotes around EMAIL_USER or EMAIL_PASS (and no spaces in EMAIL_PASS).
-    - DO wrap SESSION_SECRET in single quotes '...' in case it contains '#' or special characters.
+    - Do NOT put quotes around EMAIL_USER or EMAIL_PASS.
+    - DO wrap SESSION_SECRET in single quotes '...' in case it contains any special characters.
     - EMAIL_PASS must be a Google App Password (myaccount.google.com/apppasswords), not your normal Gmail password.
 */
 
