@@ -1,7 +1,26 @@
+/*
+    How to set up environment variables:
+    1. Create a file in the root folder (next to server.js) named '.env'
+    2. Paste the following and replace the placeholders:
+
+    EMAIL_USER=your.project.email@gmail.com
+    EMAIL_PASS=your16charapppassword
+    SESSION_SECRET='any_long_random_secret_string'
+
+    Notes:
+    - Do NOT put quotes around EMAIL_USER or EMAIL_PASS (and no spaces in EMAIL_PASS).
+    - DO wrap SESSION_SECRET in single quotes '...' in case it contains '#' or special characters.
+    - EMAIL_PASS must be a Google App Password (myaccount.google.com/apppasswords), not your normal Gmail password.
+*/
+
+require('dotenv').config();
+
 const express = require('express');
 const session = require('express-session');
 const rateLimit = require('express-rate-limit');
 const DataModule = require("./datamodule");
+const { sendEmail } = require('./mailer');
+const crypto = require('crypto');
 
 const app = express();
 const port = 3000;
@@ -12,7 +31,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
 app.use(session({
-    secret: 'Nj!7,dtS6!V$FhJS-3MkP{$y=pFH$:nGx#YDp,96TzejVT2isjm27T:=M;iWe[er',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -21,6 +40,31 @@ app.use(session({
         secure: false // HTTPS szerveren ez legyen true
     }
 }));
+
+const pendingRegistrations = new Map();
+const registrationStatuses = new Map();
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+function cleanupExpiredRegistrations() {
+    const now = Date.now();
+    
+    for (const [token, entry] of pendingRegistrations.entries()) {
+        if (now > entry.expiresAt) pendingRegistrations.delete(token);
+    }
+    
+    for (const [id, entry] of registrationStatuses.entries()) {
+        if (now > entry.expiresAt) registrationStatuses.delete(id);
+    }
+}
 
 // a header-ök kikapcsolva, hogy a szerver ne adja vissza, hogy mennyi próba van összesen, mennyi van hátra és mikor jár le az idő
 function createAuthLimiter(message) {
@@ -204,12 +248,110 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
     const cleanPhone = String(telefonszam).replace(/\D/g, '');
 
     try {
+        cleanupExpiredRegistrations();
+
         const { rows } = await DM.runQuery('SELECT Id FROM szemely WHERE Email = ?', [email]);
         if (rows.length > 0) {
             return sendMessage(res, 409, "Ez az email cím már regisztrálva van!");
         }
 
         const passwordHash = await DataModule.generatePasswordHash(jelszo);
+        
+        // if there is already a pending request with the same email then we delete the old one
+        // (while the frontend makes this impossible, someone can still poke at the server from the outside)
+        for (const [oldToken, entry] of pendingRegistrations.entries()) {
+            if (entry.email === email) {
+                pendingRegistrations.delete(oldToken);
+                registrationStatuses.delete(entry.statusId);
+            }
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        const statusId = crypto.randomBytes(16).toString('hex');
+        const expiresAt = Date.now() + 30 * 60 * 1000; // 30 perc
+
+        pendingRegistrations.set(token, {
+            szerepkor,
+            vezeteknev,
+            keresztnev,
+            email,
+            cleanPhone,
+            passwordHash,
+            szuletesiIdo,
+            lakcim,
+            iranyitoszam,
+            varos,
+            orszag,
+            vegzesEve: vegzesEve ?? null,
+            szakId: szakId ?? null,
+            statusId,
+            expiresAt
+        });
+
+        registrationStatuses.set(statusId, {
+            status: 'pending',
+            expiresAt
+        });
+
+        const baseUrl = `${req.protocol}://${req.get('host')}`;
+        const verifyUrl = `${baseUrl}/api/auth/verify-email?token=${token}`;
+
+        try {
+            await sendEmail(
+                email,
+                "E-mail-cím megerősítése – Csány Alumni",
+                `
+                    <h2>Tisztelt ${escapeHtml(vezeteknev)} ${escapeHtml(keresztnev)}!</h2>
+                    <p>Köszönjük a regisztrációját a Csány Alumni oldalra.</p>
+                    <p>Kérjük, kattintson az alábbi linkre az e-mail-címe megerősítéséhez (30 percig érvényes):</p>
+                    <p><a href="${verifyUrl}" style="display:inline-block;padding:10px 18px;background:#12CC8E;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Regisztráció megerősítése</a></p>
+                    <p>Ha a gomb nem működik, másolja be ezt a linket a böngészőjébe:<br>${verifyUrl}</p>
+                `
+            );
+        } catch (mailErr) {
+            pendingRegistrations.delete(token);
+            registrationStatuses.delete(statusId);
+            throw mailErr;
+        }
+
+        res.status(201).json({
+            message: "Megerősítő e-mailt küldtünk! Kattints az e-mailben lévő linkre a regisztráció véglegesítéséhez.",
+            email: email,
+            statusId: statusId
+        });
+    } catch (err) {
+        console.error("Registration error:", err);
+        sendMessage(res, 500, "Szerverhiba történt a regisztráció során.");
+    }
+});
+
+app.get('/api/auth/verify-email', async (req, res) => {
+    const token = req.query.token;
+    const pending = typeof token === 'string' ? pendingRegistrations.get(token) : null;
+
+    if (!pending) {
+        return res.redirect('/verifyEmailPage/verifyEmailPage.html?status=invalid');
+    }
+    
+    pendingRegistrations.delete(token);
+
+    if (Date.now() > pending.expiresAt) {
+        registrationStatuses.set(pending.statusId, {
+            status: 'expired',
+            expiresAt: Date.now() + 5 * 60 * 1000
+        });
+        return res.redirect('/verifyEmailPage/verifyEmailPage.html?status=expired');
+    }
+
+    try {
+        const { rows } = await DM.runQuery('SELECT Id FROM szemely WHERE Email = ?', [pending.email]);
+        if (rows.length > 0) {
+            registrationStatuses.set(pending.statusId, {
+                status: 'already_exists',
+                expiresAt: Date.now() + 5 * 60 * 1000
+            });
+            return res.redirect('/verifyEmailPage/verifyEmailPage.html?status=already_exists');
+        }
 
         const sql = `
             INSERT INTO szemely (
@@ -224,9 +366,9 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
         `;
 
         const params = [
-            szerepkor, vezeteknev, keresztnev, email,
-            cleanPhone, passwordHash, szuletesiIdo, lakcim, iranyitoszam,
-            varos, orszag, vegzesEve, szakId
+            pending.szerepkor, pending.vezeteknev, pending.keresztnev, pending.email,
+            pending.cleanPhone, pending.passwordHash, pending.szuletesiIdo, pending.lakcim, pending.iranyitoszam,
+            pending.varos, pending.orszag, pending.vegzesEve, pending.szakId
         ];
 
         const insertUserResult = await DM.runExecute(sql, params, req);
@@ -241,14 +383,37 @@ app.post('/api/auth/register', registerLimiter, async (req, res) => {
 
         await DM.runExecute(privatSql, [newUserId], req);
 
-        res.status(201).json({
-            message: "Sikeres regisztráció! A fiók jóváhagyásra vár.",
-            email: email
+        registrationStatuses.set(pending.statusId, {
+            status: 'verified',
+            expiresAt: Date.now() + 5 * 60 * 1000
         });
+
+        res.redirect('/verifyEmailPage/verifyEmailPage.html?status=success');
     } catch (err) {
-        console.error("Registration error:", err);
-        sendMessage(res, 500, "Szerverhiba történt a regisztráció során.");
+        console.error("Email verification error:", err);
+        res.redirect('/verifyEmailPage/verifyEmailPage.html?status=error');
     }
+});
+
+app.get('/api/auth/register-status', (req, res) => {
+    const statusId = req.query.id;
+    const entry = typeof statusId === 'string' ? registrationStatuses.get(statusId) : null;
+
+    if (!entry) {
+        return res.json({ status: 'invalid' });
+    }
+
+    if (Date.now() > entry.expiresAt) {
+        registrationStatuses.delete(statusId);
+        return res.json({ status: 'expired' });
+    }
+
+    if (entry.status === 'verified') {
+        registrationStatuses.delete(statusId);
+        return res.json({ status: 'verified' });
+    }
+
+    res.json({ status: entry.status });
 });
 
 app.post('/api/auth/login', loginLimiter, async (req, res) => {
