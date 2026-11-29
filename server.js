@@ -43,6 +43,7 @@ app.use(session({
 
 const pendingRegistrations = new Map();
 const registrationStatuses = new Map();
+const passwordResetTokens = new Map();
 
 function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, char => ({
@@ -66,6 +67,14 @@ function cleanupExpiredRegistrations() {
     }
 }
 
+function cleanupExpiredResetTokens() {
+    const now = Date.now();
+    
+    for (const [token, entry] of passwordResetTokens.entries()) {
+        if (now > entry.expiresAt) passwordResetTokens.delete(token);
+    }
+}
+
 // a header-ök kikapcsolva, hogy a szerver ne adja vissza, hogy mennyi próba van összesen, mennyi van hátra és mikor jár le az idő
 function createAuthLimiter(message) {
     return rateLimit({
@@ -79,6 +88,7 @@ function createAuthLimiter(message) {
 
 const loginLimiter = createAuthLimiter("Túl sok sikertelen bejelentkezési kísérlet. Kérjük, próbálja meg később.");
 const registerLimiter = createAuthLimiter("Túl sok regisztrációs kísérlet történt erről a hálózatról. Kérjük, próbálja meg később.");
+const forgotPasswordLimiter = createAuthLimiter("Túl sok jelszó-visszaállítási kísérlet. Kérjük, próbálja meg később.");
 
 function sendMessage(res, status, message) {
     return res.status(status).json({ message });
@@ -479,6 +489,122 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
             valid: false,
             message: "Szerverhiba: " + err.message
         });
+    }
+});
+
+app.post('/api/auth/forgot-password', forgotPasswordLimiter, async (req, res) => {
+    const { email } = req.body || {};
+
+    if (typeof email !== 'string' || !email.trim()) {
+        return sendMessage(res, 400, "Kérjük, adja meg az e-mail-címét!");
+    }
+
+    const cleanEmail = email.trim();
+    const message = "Ha létezik aktív fiók ezzel az e-mail-címmel, elküldtük a jelszó-visszaállító linket.";
+
+    try {
+        cleanupExpiredResetTokens();
+
+        const { rows } = await DM.runQuery(
+            'SELECT Id, Vezeteknev, Keresztnev, Email, Aktiv FROM szemely WHERE Email = ?',
+            [cleanEmail]
+        );
+
+        const user = rows?.[0];
+        if (!user || user.Aktiv !== 1) {
+            return sendMessage(res, 200, message);
+        }
+        
+        for (const [oldToken, entry] of passwordResetTokens.entries()) {
+            if (entry.userId === user.Id) passwordResetTokens.delete(oldToken);
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiresAt = Date.now() + 30 * 60 * 1000; // 30 perc
+
+        passwordResetTokens.set(token, {
+            userId: user.Id,
+            expiresAt
+        });
+
+        const baseUrl = `${req.protocol}://${req.get('host')}`;
+        const resetUrl = `${baseUrl}/resetPasswordPage/resetPasswordPage.html?token=${token}`;
+
+        try {
+            await sendEmail(
+                user.Email,
+                "Jelszó visszaállítása – Csány Alumni",
+                `
+                    <h2>Tisztelt ${escapeHtml(user.Vezeteknev)} ${escapeHtml(user.Keresztnev)}!</h2>
+                    <p>Jelszó-visszaállítási kérelmet kaptunk a Csány Alumni fiókjához.</p>
+                    <p>Kérjük, kattintson az alábbi linkre az új jelszó beállításához (30 percig érvényes):</p>
+                    <p><a href="${resetUrl}" style="display:inline-block;padding:10px 18px;background:#12CC8E;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Új jelszó beállítása</a></p>
+                    <p>Ha nem Ön kérte a jelszó visszaállítását, kérjük, hagyja figyelmen kívül ezt a levelet.</p>
+                    <p>Ha a gomb nem működik, másolja be ezt a linket a böngészőjébe:<br>${resetUrl}</p>
+                `
+            );
+        } catch (mailErr) {
+            passwordResetTokens.delete(token);
+            throw mailErr;
+        }
+
+        sendMessage(res, 200, message);
+    } catch (err) {
+        console.error("Forgot password error:", err);
+        sendMessage(res, 500, "Szerverhiba történt a kérés feldolgozása során.");
+    }
+});
+
+app.get('/api/auth/verify-reset-token', (req, res) => {
+    const token = req.query.token;
+    const entry = typeof token === 'string' ? passwordResetTokens.get(token) : null;
+
+    if (!entry || Date.now() > entry.expiresAt) {
+        if (entry)
+            passwordResetTokens.delete(token);
+        
+        return sendMessage(res, 400, "A jelszó-visszaállító link érvénytelen vagy lejárt.");
+    }
+
+    res.json({ valid: true });
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+    const { token, jelszo } = req.body || {};
+
+    if (typeof token !== 'string' || !token) {
+        return sendMessage(res, 400, "Hiányzó vagy érvénytelen visszaállító token!");
+    }
+
+    const entry = passwordResetTokens.get(token);
+    if (!entry || Date.now() > entry.expiresAt) {
+        if (entry)
+            passwordResetTokens.delete(token);
+        
+        return sendMessage(res, 400, "A visszaállító link érvénytelen vagy lejárt. Kérjük, igényeljen újat!");
+    }
+    
+    const passwordError = validatePassword(jelszo);
+    if (passwordError) {
+        return sendMessage(res, 400, passwordError);
+    }
+
+    try {
+        const { rows } = await DM.runQuery('SELECT Aktiv FROM szemely WHERE Id = ?', [entry.userId]);
+        
+        if (!rows || rows.length === 0 || rows[0].Aktiv !== 1) {
+            passwordResetTokens.delete(token);
+            return sendMessage(res, 403, "A fiók nem aktív vagy nem található.");
+        }
+
+        const passwordHash = await DataModule.generatePasswordHash(jelszo);
+        await DM.runExecute('UPDATE szemely SET Jelszo = ? WHERE Id = ?', [passwordHash, entry.userId], req);
+
+        passwordResetTokens.delete(token);
+        sendMessage(res, 200, "A jelszó sikeresen megváltoztatva! Átirányítás a bejelentkezéshez...");
+    } catch (err) {
+        console.error("Reset password error:", err);
+        sendMessage(res, 500, "Szerverhiba történt a jelszó mentése során.");
     }
 });
 
