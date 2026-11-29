@@ -1,0 +1,286 @@
+/* Színek (zöld iskolai arculat) */
+:root {
+    --primary-color: #15803d;
+    --primary-hover: #166534;
+    --primary-soft: #dcfce7;
+    --intro-tint: #f0fdf4;
+    --highlight-green: #16a34a;
+    --bg-light: #f8fafc;
+    --bg-white: #ffffff;
+    --text-dark: #0f172a;
+    --text-muted: #475569;
+    --border-color: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Gombok */
+.btnPrimary, .btnSecondary, .btnOutline, .btnOutlineLight {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btnLarge {
+    padding: 13px 26px;
+    font-size: 1rem;
+}
+
+.btnPrimary {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border: 2px solid var(--primary-color);
+}
+
+.btnPrimary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.btnSecondary {
+    background-color: var(--bg-white);
+    color: var(--primary-color);
+    border: 2px solid var(--border-color);
+}
+
+.btnSecondary:hover {
+    border-color: var(--primary-color);
+    background-color: var(--intro-tint);
+}
+
+.btnOutline {
+    border: 1.5px solid var(--primary-color);
+    color: var(--primary-color);
+    background: transparent;
+}
+
+.btnOutline:hover {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.btnOutlineLight {
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    color: #ffffff;
+    background: transparent;
+}
+
+.btnOutlineLight:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: #ffffff;
+}
+
+/* Intro részleg */
+.introSection {
+    background: linear-gradient(135deg, var(--intro-tint) 0%, #ffffff 100%);
+    padding: 72px 0;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.introContent {
+    max-width: 780px;
+}
+
+.badge {
+    display: inline-block;
+    background-color: var(--primary-soft);
+    color: var(--primary-hover);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.introContent h1 {
+    font-size: 2.5rem;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    line-height: 1.2;
+}
+
+.introContent p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+}
+
+.introButtons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Funkció kártyák */
+.featuresSection {
+    padding: 64px 0;
+}
+
+.sectionTitle {
+    font-size: 1.75rem;
+    margin-bottom: 32px;
+    color: var(--text-dark);
+    text-align: center;
+}
+
+.cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 24px;
+}
+
+.featureCard {
+    background: var(--bg-white);
+    padding: 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cardIcon {
+    font-size: 2rem;
+    margin-bottom: 14px;
+}
+
+.featureCard h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: var(--text-dark);
+}
+
+.featureCard p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+
+.cardLink {
+    text-decoration: none;
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.cardLink:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* Átirányító részleg */
+.csanyLink {
+    padding: 16px 0 64px 0;
+}
+
+.csanyLinkBox {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+    color: #ffffff;
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+}
+
+.csanyLinkContent {
+    max-width: 600px;
+}
+
+.csanyLinkContent h2 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.csanyLinkContent p {
+    color: var(--primary-soft);
+    font-size: 0.98rem;
+}
+
+.csanyLinkActions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.csanyLinkActions .btnPrimary {
+    background-color: #ffffff;
+    color: var(--primary-hover);
+    border-color: #ffffff;
+}
+
+.csanyLinkActions .btnPrimary:hover {
+    background-color: var(--intro-tint);
+}
+
+/* Lábléc */
+.mainFooter {
+    background-color: var(--bg-white);
+    border-top: 1px solid var(--border-color);
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.footerContent {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.footerLinks {
+    display: flex;
+    gap: 20px;
+}
+
+.footerLinks a {
+    text-decoration: none;
+    color: var(--text-muted);
+}
+
+.footerLinks a:hover {
+    color: var(--primary-color);
+}
+
+/* Reszponzivitás */
+@media (max-width: 768px) {
+    .introContent h1 {
+        font-size: 1.9rem;
+    }
+
+    .csanyLinkBox {
+        padding: 28px 24px;
+    }
+}
