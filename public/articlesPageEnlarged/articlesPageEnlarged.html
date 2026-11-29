@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cikk</title>
+    <link rel="stylesheet" href="../globalStyles.css">
+    <script src="../globalScripts.js"></script>
+    <script src="../api.js"></script>
+    <link rel="stylesheet" href="articlesPageEnlarged.css">
+    <script src="articlesPageEnlarged.js"></script>
+</head>
+<body>
+    <div id="container">
+        <main>
+            <div id="topBar">
+                <button type="button" id="backButton">&larr; Vissza a cikkekhez</button>
+                <div id="articleActions" class="hidden">
+                    <button type="button" id="editArticleButton">Szerkesztés</button>
+                    <button type="button" id="deleteArticleButton">Törlés</button>
+                </div>
+            </div>
+    
+            <div id="article">
+                <div id="articleHeader">
+                    <div id="articleAuthorName"></div>
+                    <div id="articlePublicationDate"></div>
+                </div>
+                <h1 id="articleTitle"></h1>
+                <div id="articleContent"></div>
+            </div>
+    
+            <div id="emptyStateCard" class="hidden">
+                <div id="emptyStateIcon">📰</div>
+                <h2 id="emptyStateTitle">A cikk nem található</h2>
+                <p id="emptyStateDescription">
+                    A keresett cikk nem létezik, hibás a hivatkozás, vagy időközben törlésre került.
+                </p>
+            </div>
+        </main>
+    </div>
+    
+    <div id="editArticleModal">
+        <div id="editArticleModalCard">
+            <div id="editArticleModalHeader">
+                <h2>Cikk szerkesztése</h2>
+                <button type="button" id="editArticleModalCloseButton">&times;</button> <!-- A '&times;' az egy matematika szorzó jel -->
+            </div>
+
+            <form id="editArticleModalForm">
+                <label for="editArticleModalTitleInput">
+                    <span>Cikk címe:</span>
+                    <span id="editTitleCharCount" class="charCount">0 / 128</span>
+                </label>
+                <input type="text" id="editArticleModalTitleInput" required maxlength="128" placeholder="Írja be a címet...">
+
+                <label for="editArticleModalContentInput">
+                    <span>Tartalom:</span>
+                    <span id="editContentCharCount" class="charCount">0 / 10 000</span>
+                </label>
+                <textarea id="editArticleModalContentInput" rows="10" required maxlength="10000" placeholder="Írja ide a cikket..."></textarea>
+
+                <div id="editArticleModalActions">
+                    <button type="button" id="editArticleModalCancelButton">Mégse</button>
+                    <button type="submit" id="editArticleModalSubmitButton">Mentés</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="deleteArticleModal">
+        <div id="deleteArticleModalCard">
+            <div id="deleteArticleModalHeader">
+                <h2>Cikk törlése</h2>
+                <button type="button" id="deleteArticleModalCloseButton">&times;</button>
+            </div>
+
+            <p id="deleteArticleModalText">
+                Biztosan törölni szeretnéd ezt a cikket? Ez a művelet nem vonható vissza.
+            </p>
+
+            <div id="deleteArticleModalActions">
+                <button type="button" id="deleteArticleModalCancelButton">Mégse</button>
+                <button type="button" id="deleteArticleModalConfirmButton">Törlés</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

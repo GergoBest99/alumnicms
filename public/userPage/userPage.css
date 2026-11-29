@@ -77,6 +77,11 @@ main {
     font-size: 0.95rem;
 }
 
+.detailRow > span:last-child {
+    user-select: text;
+    cursor: text;
+}
+
 .label {
     font-weight: 600;
     color: #475569;

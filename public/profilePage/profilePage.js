@@ -1,5 +1,5 @@
-document.addEventListener("DOMContentLoaded", () => {
-    initFormFields();
+document.addEventListener("DOMContentLoaded", async function() {
+    await initFormFields();
     initPasswordToggle();
     initProfileSubmit();
 });
@@ -9,14 +9,12 @@ async function initFormFields() {
     const response = await apiGet('/api/get/user-data');
     
     if (response.status === 401) {
-        window.location.href = "../loginPage/loginPage.html";
+        window.location.replace("../loginPage/loginPage.html");
         return;
     }
 
     if (!response.ok) {
-        if (errorText) {
-            errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
-        }
+        errorText.textContent = response.data.message || "Nem sikerült betölteni az adatokat.";
         return;
     }
 
@@ -33,6 +31,11 @@ async function initFormFields() {
     document.getElementById("orszagField").value = user.Orszag ?? '';
     document.getElementById("szakNeveField").value = user.SzakNev ?? 'Nincs megadva';
     document.getElementById("vegzesEveField").value = user.VegzesEve ?? '';
+    document.getElementById("emailPublikusField").checked = user.EmailPublikus === 1;
+    document.getElementById("telefonszamPublikusField").checked = user.TelefonszamPublikus === 1;
+    document.getElementById("lakcimPublikusField").checked = user.LakcimPublikus === 1;
+    document.getElementById("iranyitoszamPublikusField").checked = user.IranyitoszamPublikus === 1;
+    document.getElementById("varosPublikusField").checked = user.VarosPublikus === 1;
 }
 
 function initPasswordToggle() {
@@ -73,7 +76,7 @@ function initProfileSubmit() {
     let submitButtonTimer = null;
 
     form.addEventListener("submit", async (e) => {
-        e.preventDefault();
+        e.preventDefault(); // hogy ne töltsön újra az oldal amikor rányomsz
         
         errorText.textContent = "";
         
@@ -93,7 +96,12 @@ function initProfileSubmit() {
             iranyitoszam: document.getElementById("iranyitoszamField").value.trim(),
             varos: document.getElementById("varosField").value.trim(),
             orszag: document.getElementById("orszagField").value.trim(),
-            jelszo: jelszo.trim()
+            jelszo: jelszo.trim(),
+            emailPublikus: document.getElementById("emailPublikusField").checked,
+            telefonszamPublikus: document.getElementById("telefonszamPublikusField").checked,
+            lakcimPublikus: document.getElementById("lakcimPublikusField").checked,
+            iranyitoszamPublikus: document.getElementById("iranyitoszamPublikusField").checked,
+            varosPublikus: document.getElementById("varosPublikusField").checked
         };
 
         submitBtn.disabled = true;

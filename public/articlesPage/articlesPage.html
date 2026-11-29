@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cikkek</title>
     <link rel="stylesheet" href="../globalStyles.css">
+    <script src="../globalScripts.js"></script>
+    <script src="../api.js"></script>
     <link rel="stylesheet" href="articlesPage.css">
     <script src="articlesPage.js"></script>
 </head>
@@ -26,25 +28,37 @@
             <input type="text" id="searchInput" name="search" placeholder="🔍 Keresés cím, tartalom vagy szerző szerint...">
             
             <div id="articlesList">
-                <div class="article">
-                    <div class="articleHeader">
-                        <div class="articleAuthorName">Valamilyen Hosszú név</div>
-                        <div class="articlePublicationDate">🕒 2026. május. 30</div>
-                    </div>
-                    <div class="articleTitle">Ez egy teszt cikk, mert miért ne</div>
-                    <div class="articleContentShort">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi error eveniet ipsam modi odit praesentium sapiente voluptate? Maiores reprehenderit, voluptas?</div>
-                </div>
 
-                <div class="article">
-                    <div class="articleHeader">
-                        <div class="articleAuthorName">Valamilyen Hosszú név</div>
-                        <div class="articlePublicationDate">🕒 2026. május. 30</div>
-                    </div>
-                    <div class="articleTitle">Ez egy teszt cikk, mert miért ne</div>
-                    <div class="articleContentShort">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi error eveniet ipsam modi odit praesentium sapiente voluptate? Maiores reprehenderit, voluptas?</div>
-                </div>
             </div>
         </main>
+    </div>
+
+    <div id="newArticleModal">
+        <div id="newArticleModalCard">
+            <div id="newArticleModalHeader">
+                <h2>Új cikk beküldése</h2>
+                <button id="newArticleModalCloseButton">&times;</button> <!-- A '&times;' az egy matematika szorzó jel -->
+            </div>
+            
+            <form id="newArticleModalForm">
+                <label for="newArticleModalTitleInput">
+                    <span>Cikk címe:</span>
+                    <span id="titleCharCount" class="charCount">0 / 128</span>
+                </label>
+                <input type="text" id="newArticleModalTitleInput" required maxlength="128" placeholder="Írja be a címet...">
+
+                <label for="newArticleModalContentInput">
+                    <span>Tartalom:</span>
+                    <span id="contentCharCount" class="charCount">0 / 10 000</span>
+                </label>
+                <textarea id="newArticleModalContentInput" rows="10" required maxlength="10000" placeholder="Írja ide a cikket..."></textarea>
+
+                <div id="newArticleModalActions">
+                    <button type="button" id="newArticleModalCancelButton">Mégse</button>
+                    <button type="submit" id="newArticleModalSubmitButton">Beküldés</button>
+                </div>
+            </form>
+        </div>
     </div>
 </body>
 </html>

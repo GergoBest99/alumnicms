@@ -45,6 +45,11 @@ body {
     box-sizing: border-box;
 }
 
+/* Ezek soha nem öröklik a betűtípust, szóval ez kell */
+button, input, textarea, select {
+    font-family: inherit;
+}
+
 .hidden {
     display: none !important;
 }

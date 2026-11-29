@@ -1,4 +1,9 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async function() {
+    if (await isLoggedIn()) {
+        redirectTo("/");
+        return;
+    }
+    
     initLoginFunctionality();
 });
 
@@ -11,7 +16,8 @@ function initLoginFunctionality() {
         
         const data = {
             email: document.getElementById("emailField").value,
-            jelszo: document.getElementById("jelszoField").value
+            jelszo: document.getElementById("jelszoField").value,
+            rememberMe: document.getElementById("rememberMeField").checked
         }
         
         submitButton.disabled = true;
@@ -21,7 +27,7 @@ function initLoginFunctionality() {
         if (response.ok) {
             // TODO: Make logging in redirect to where it should
             alert("Egyelőre debug üzenet: Bejelentkezés sikeres!");
-            // window.location.href = "/";
+            redirectTo("/")
         } else {
             const errorText = document.getElementById("errorText");
             errorText.textContent = response.data.message;
