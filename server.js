@@ -701,10 +701,11 @@ app.get('/api/get/is-logged-in', (req, res) => {
             message: "Nem bejelentkezett felhasználó!"
         });
     }
-    
+
     res.json({
         loggedIn: true,
-        userId: req.session.userId
+        userId: req.session.userId,
+        role: req.session.role
     });
 });
 

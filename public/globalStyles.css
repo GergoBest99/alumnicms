@@ -18,7 +18,7 @@ body {
     padding: 0;
     margin: 0;
     user-select: none;
-    overflow-x: hidden;
+    overflow-x: clip;
     scrollbar-gutter: stable;
 }
 
@@ -52,4 +52,290 @@ button, input, textarea, select {
 
 .hidden {
     display: none !important;
+}
+
+
+
+/* ========================
+   KÖZÖS NAVBAR
+   ======================== */
+
+#navbar {
+    position: sticky;
+    top: 0;
+    z-index: 900; /* 1000 az az overlayeknek van, szóval 900 */
+    line-height: 1.4;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.04),
+            0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+#navContainer {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+#navTopRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 4rem;
+}
+
+#navLogo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 1.15rem;
+    white-space: nowrap;
+}
+
+#navLogoImg {
+    object-fit: contain;
+    max-width: 2.5rem;
+    max-height: 2.5rem;
+}
+
+#navToggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.05s ease;
+}
+
+#navToggle:active {
+    transform: scale(0.94);
+}
+
+#navToggle span {
+    width: 20px;
+    height: 2px;
+    background: #334155;
+    border-radius: 2px;
+    transition: transform 0.22s ease, opacity 0.18s ease;
+}
+
+#navbar.open #navToggle span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+#navbar.open #navToggle span:nth-child(2) {
+    opacity: 0;
+}
+
+#navbar.open #navToggle span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+#navInnerMenu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#navbar.open #navInnerMenu {
+    grid-template-rows: 1fr;
+}
+
+#navMenuOverflow {
+    overflow: hidden;
+}
+
+#navMenuContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 0 1.15rem 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+#navLinks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.navLink {
+    display: block;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #334155;
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.navLink.active {
+    background: rgba(18, 204, 142, 0.12);
+    color: #059669;
+    font-weight: 600;
+}
+
+#navGuestActions,
+#navUserActions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+#navbar .navActionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.6em 1.15em;
+    border-radius: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#navbar .btnSecondary {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: var(--bg);
+    color: #334155;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#navbar .btnSecondary:hover {
+    transform: translateY(-2px);
+    background-color: #f1f5f9;
+    border-color: rgba(0, 0, 0, 0.25);
+    color: #0f172a;
+}
+
+#navbar .btnSecondary:active {
+    transform: translateY(1px) scale(0.97);
+    background-color: #e2e8f0;
+    border-color: rgba(0, 0, 0, 0.35);
+    color: #0f172a;
+    transition: transform 0.05s ease, background-color 0.05s ease, border-color 0.05s ease;
+}
+
+#navbar .btnPrimary {
+    border: none;
+    background: var(--branding-color);
+    color: white;
+    box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.06),
+            0 4px 12px var(--branding-color-transparent);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#navbar .btnPrimary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow:
+            0 6px 12px rgba(0, 0, 0, 0.08),
+            0 12px 24px -4px var(--branding-color-transparent);
+}
+
+#navbar .btnPrimary:active {
+    transform: translateY(1px) scale(0.97);
+    filter: brightness(0.98);
+    box-shadow:
+            0 1px 3px rgba(0, 0, 0, 0.1),
+            0 4px 8px var(--branding-color-transparent);
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+@media (min-width: 635px) {
+    #navToggle {
+        display: none;
+    }
+
+    #navContainer {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        height: 4.25rem;
+    }
+
+    #navTopRow {
+        height: auto;
+    }
+
+    #navInnerMenu {
+        display: block;
+        flex: 1;
+    }
+
+    #navMenuOverflow {
+        overflow: visible;
+    }
+
+    #navMenuContent {
+        flex-direction: row;
+        align-items: center;
+        padding: 0;
+        border-top: none;
+    }
+
+    #navLinks {
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+        margin: 0 auto;
+    }
+
+    .navLink {
+        position: relative;
+        padding: 0.25rem 0;
+        border-radius: 0;
+        color: #475569;
+    }
+
+    .navLink:hover {
+        color: var(--branding-color);
+    }
+
+    .navLink::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        width: 100%;
+        height: 2px;
+        background-color: var(--branding-color);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.15s ease-in-out;
+    }
+
+    .navLink:hover::after,
+    .navLink.active::after {
+        transform: scaleX(1);
+    }
+
+    .navLink.active {
+        background: none;
+        color: var(--branding-color);
+    }
+
+    #navGuestActions,
+    #navUserActions {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    #navGuestActions {
+        margin-left: auto;
+    }
 }

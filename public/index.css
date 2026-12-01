@@ -1,4 +1,3 @@
-/* Színek (zöld iskolai arculat) */
 :root {
     --primary-color: #15803d;
     --primary-hover: #166534;
@@ -15,13 +14,11 @@
 }
 
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--bg-light);
     color: var(--text-dark);
     line-height: 1.6;
@@ -33,8 +30,9 @@ body {
     padding: 0 20px;
 }
 
+
 /* Gombok */
-.btnPrimary, .btnSecondary, .btnOutline, .btnOutlineLight {
+.btnPrimary, .btnSecondary, .btnOutlineLight {
     display: inline-block;
     padding: 10px 20px;
     border-radius: 8px;
@@ -43,11 +41,6 @@ body {
     font-size: 0.95rem;
     transition: all 0.2s ease;
     cursor: pointer;
-}
-
-.btnLarge {
-    padding: 13px 26px;
-    font-size: 1rem;
 }
 
 .btnPrimary {
@@ -70,17 +63,6 @@ body {
 .btnSecondary:hover {
     border-color: var(--primary-color);
     background-color: var(--intro-tint);
-}
-
-.btnOutline {
-    border: 1.5px solid var(--primary-color);
-    color: var(--primary-color);
-    background: transparent;
-}
-
-.btnOutline:hover {
-    background-color: var(--primary-color);
-    color: #ffffff;
 }
 
 .btnOutlineLight {
@@ -130,13 +112,6 @@ body {
     margin-bottom: 32px;
 }
 
-.introButtons {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
 /* Funkció kártyák */
 .featuresSection {
     padding: 64px 0;
@@ -181,18 +156,6 @@ body {
     color: var(--text-muted);
     font-size: 0.95rem;
     margin-bottom: 20px;
-}
-
-.cardLink {
-    text-decoration: none;
-    color: var(--primary-color);
-    font-weight: 600;
-    font-size: 0.92rem;
-}
-
-.cardLink:hover {
-    color: var(--primary-hover);
-    text-decoration: underline;
 }
 
 /* Átirányító részleg */
@@ -274,7 +237,7 @@ body {
     color: var(--primary-color);
 }
 
-/* Reszponzivitás */
+
 @media (max-width: 768px) {
     .introContent h1 {
         font-size: 1.9rem;
