@@ -34,20 +34,24 @@ jobs:
           rm -rf node_modules/argon2
           npm install argon2 --build-from-source
 
-      - name: Verify argon2 works
+      - name: Verify dotenv and argon2 work
         run: |
-          node -e "require('argon2').hash('smoke-test').then(h => console.log('argon2 OK:', h.slice(0, 20)))"
+          node -e "require('dotenv'); require('argon2').hash('smoke-test').then(h => console.log('Modules OK:', h.slice(0, 20)))"
 
       - name: Package Linux release archive
         run: |
-          mkdir -p dist
+          ARCHIVE="/tmp/alumnicms-${{ github.ref_name }}-linux-x64.tar.gz"
           tar \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='.env*' \
-            --exclude='dist' \
+            --anchored \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./.env*' \
+            --no-anchored \
             --exclude='*.tar.gz' \
-            -czf "dist/alumnicms-${{ github.ref_name }}-linux-x64.tar.gz" .
+            -czf "$ARCHIVE" .
+          tar -tzf "$ARCHIVE" | grep -q 'node_modules/dotenv/dist/index.cjs'
+          mkdir -p dist
+          mv "$ARCHIVE" dist/
           (cd dist && sha256sum *.tar.gz > checksums.txt)
 
       - name: Create GitHub Release
