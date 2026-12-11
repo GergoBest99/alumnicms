@@ -3,7 +3,7 @@ name: Build and Release
 on:
   push:
     tags:
-      - 'branch' # Triggers on tags like v1.0.0, v1.0.1, etc.
+      - '*' # Triggers on tags like v1.0.0, v1.0.1, etc.
 
 permissions:
   contents: write
