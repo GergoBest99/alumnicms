@@ -1,0 +1,58 @@
+name: Build and Release
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.13.1'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --omit=dev
+          else
+            npm install --omit=dev
+          fi
+
+      - name: Rebuild argon2 from source for Ubuntu 24.04
+        run: |
+          rm -rf node_modules/argon2
+          npm install argon2 --build-from-source
+
+      - name: Verify argon2 works
+        run: |
+          node -e "require('argon2').hash('smoke-test').then(h => console.log('argon2 OK:', h.slice(0, 20)))"
+
+      - name: Package Linux release archive
+        run: |
+          mkdir -p dist
+          tar \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.env*' \
+            --exclude='dist' \
+            --exclude='*.tar.gz' \
+            -czf "dist/alumnicms-${{ github.ref_name }}-linux-x64.tar.gz" .
+          (cd dist && sha256sum *.tar.gz > checksums.txt)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.tar.gz
+            dist/checksums.txt
