@@ -116,6 +116,19 @@
                 
                     <button type="submit">Módosítások mentése</button>
                 </form>
+
+                <div id="deleteAccountSection">
+                    <h3>Fiók törlése</h3>
+                    <p>A fiók törlése véglegesen eltávolítja az összes adatát, és nem vonható vissza.</p>
+                    <form id="deleteAccountForm">
+                        <div class="formGroup">
+                            <label for="deleteJelszoField">Jelszó megerősítése</label>
+                            <input type="password" id="deleteJelszoField" name="deleteJelszo" autocomplete="current-password">
+                        </div>
+                        <p id="deleteErrorText"></p>
+                        <button type="submit" id="deleteAccountBtn">Fiók törlése</button>
+                    </form>
+                </div>
             </div>
         </main>
     </div>

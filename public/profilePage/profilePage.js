@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     await initFormFields();
     initPasswordToggle();
     initProfileSubmit();
+    initDeleteAccount();
 });
 
 async function initFormFields() {
@@ -131,6 +132,46 @@ function initProfileSubmit() {
             errorText.textContent = "Hálózati hiba történt.";
         } finally {
             submitBtn.disabled = false;
+        }
+    });
+}
+
+function initDeleteAccount() {
+    const form = document.getElementById("deleteAccountForm");
+    const deleteBtn = document.getElementById("deleteAccountBtn");
+    const errorText = document.getElementById("deleteErrorText");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        errorText.textContent = "";
+
+        const jelszo = document.getElementById("deleteJelszoField").value;
+
+        if (!jelszo.trim()) {
+            errorText.textContent = "A fiók törléséhez meg kell adnia a jelszavát!";
+            return;
+        }
+
+        if (!window.confirm("Biztosan törölni szeretné a fiókját? Ez a művelet nem vonható vissza.")) {
+            return;
+        }
+
+        deleteBtn.disabled = true;
+
+        try {
+            const response = await apiPost("/api/post/delete-account", { jelszo });
+
+            if (response.ok) {
+                window.location.replace("../loginPage/loginPage.html");
+            } else {
+                errorText.textContent = response.data.message || "Hiba történt a fiók törlése során.";
+                deleteBtn.disabled = false;
+            }
+        } catch (err) {
+            console.error("Account deletion error:", err);
+            errorText.textContent = "Hálózati hiba történt.";
+            deleteBtn.disabled = false;
         }
     });
 }

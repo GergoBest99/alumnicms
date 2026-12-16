@@ -94,10 +94,29 @@ function sendMessage(res, status, message) {
     return res.status(status).json({ message });
 }
 
+async function deleteUserAccount(userId) {
+    await DM.runInTransaction(async (connection) => {
+        await connection.execute('DELETE FROM cikkek WHERE FelhasznaloId = ?', [userId]);
+        await connection.execute('DELETE FROM privatadatok WHERE FelhasznaloId = ?', [userId]);
+        await connection.execute('UPDATE osztalyok SET TanarId = NULL WHERE TanarId = ?', [userId]);
+        await connection.execute('DELETE FROM szemely WHERE Id = ?', [userId]);
+    });
+}
+
 // A next() engedi tovább a kérést a tényleges végpontra (GET/POST) — ha nem jut el idáig, az már nem fut le.
 function requireLogin(req, res, next) {
     if (!req.session.userId) {
         return sendMessage(res, 401, "A művelethez be kell jelentkezned!");
+    }
+    next();
+}
+
+function requireAdmin(req, res, next) {
+    if (!req.session.userId) {
+        return sendMessage(res, 401, "A művelethez be kell jelentkezned!");
+    }
+    if (req.session.role !== 'admin') {
+        return sendMessage(res, 403, "Nincs jogosultságod ehhez a művelethez!");
     }
     next();
 }
@@ -704,7 +723,8 @@ app.get('/api/get/is-logged-in', (req, res) => {
     
     res.json({
         loggedIn: true,
-        userId: req.session.userId
+        userId: req.session.userId,
+        role: req.session.role
     });
 });
 
@@ -770,6 +790,240 @@ app.post('/api/post/update-profile', requireLogin, async (req, res) => {
     } catch (err) {
         console.error("Hiba a profil mentésekor:", err);
         sendMessage(res, 500, "Nem sikerült menteni a módosításokat.");
+    }
+});
+
+app.post('/api/post/delete-account', requireLogin, async (req, res) => {
+    const { jelszo } = req.body || {};
+
+    if (typeof jelszo !== 'string' || !jelszo.trim()) {
+        return sendMessage(res, 400, "A fiók törléséhez meg kell adnia a jelszavát!");
+    }
+
+    try {
+        const { rows } = await DM.runQuery('SELECT Jelszo FROM szemely WHERE Id = ?', [req.session.userId]);
+        const user = rows?.[0];
+
+        if (!user || !(await DataModule.verifyPassword(user.Jelszo, jelszo))) {
+            return sendMessage(res, 403, "Hibás jelszó! A fiók nem lett törölve.");
+        }
+
+        await deleteUserAccount(req.session.userId);
+
+        req.session.destroy((err) => {
+            if (err) {
+                console.error("Session destroy error:", err);
+            }
+            sendMessage(res, 200, "A fiók sikeresen törölve!");
+        });
+    } catch (err) {
+        console.error("Hiba a fiók törlésekor:", err);
+        sendMessage(res, 500, "Szerverhiba történt a fiók törlése során.");
+    }
+});
+
+// Összes felhasználó adminisztrátori nézetben (aktív és inaktív is), osztályinformációval
+app.get('/api/get/admin/felhasznalok', requireAdmin, async (req, res) => {
+    try {
+        const query = `
+            SELECT
+                szemely.Id,
+                szemely.Aktiv,
+                szemely.Szerepkor,
+                szemely.Keresztnev,
+                szemely.Vezeteknev,
+                szemely.Email,
+                szemely.VegzesEve,
+                DATE_FORMAT(szemely.SzuletesiIdo, '%Y-%m-%d') AS SzuletesiIdo,
+                szemely.OsztalyId,
+                osztalyok.VegzesEve AS OsztalyEve,
+                szakok.Nev AS SzakNev
+            FROM szemely
+                LEFT JOIN osztalyok ON szemely.OsztalyId = osztalyok.Id
+                LEFT JOIN szakok ON szemely.SzakId = szakok.Id
+            ORDER BY szemely.Aktiv DESC, szemely.Vezeteknev, szemely.Keresztnev
+        `;
+
+        const { rows } = await DM.runQuery(query);
+        res.json({ rows });
+    } catch (err) {
+        console.error("Hiba az admin felhasználók lekérésekor:", err);
+        sendMessage(res, 500, "Adatbázis hiba történt a felhasználók betöltése közben.");
+    }
+});
+
+app.post('/api/post/admin/approve-user', requireAdmin, async (req, res) => {
+    const userId = Number(req.body?.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen felhasználói azonosító!");
+    }
+
+    try {
+        await DM.runExecute('UPDATE szemely SET Aktiv = 1 WHERE Id = ?', [userId], req);
+        sendMessage(res, 200, "A regisztrációt jóváhagyták, a felhasználó mostantól bejelentkezhet.");
+    } catch (err) {
+        console.error("Hiba a regisztráció jóváhagyásakor:", err);
+        sendMessage(res, 500, "Szerverhiba történt a jóváhagyás során.");
+    }
+});
+
+app.post('/api/post/admin/reject-user', requireAdmin, async (req, res) => {
+    const userId = Number(req.body?.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen felhasználói azonosító!");
+    }
+
+    if (userId === req.session.userId) {
+        return sendMessage(res, 400, "A saját fiókodat nem utasíthatod el!");
+    }
+
+    try {
+        await deleteUserAccount(userId);
+        sendMessage(res, 200, "A regisztrációs kérelem elutasítva, az adatok törölve.");
+    } catch (err) {
+        console.error("Hiba a regisztráció elutasításakor:", err);
+        sendMessage(res, 500, "Szerverhiba történt az elutasítás során.");
+    }
+});
+
+app.post('/api/post/admin/delete-user', requireAdmin, async (req, res) => {
+    const userId = Number(req.body?.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen felhasználói azonosító!");
+    }
+
+    if (userId === req.session.userId) {
+        return sendMessage(res, 400, "A saját fiókodat a profiloldalon törölheted!");
+    }
+
+    try {
+        await deleteUserAccount(userId);
+        sendMessage(res, 200, "A felhasználói fiók sikeresen törölve.");
+    } catch (err) {
+        console.error("Hiba az admin fióktörléskor:", err);
+        sendMessage(res, 500, "Szerverhiba történt a fiók törlése során.");
+    }
+});
+
+// Osztályok listája tanárral és taglétszámmal
+app.get('/api/get/admin/osztalyok', requireAdmin, async (req, res) => {
+    try {
+        const query = `
+            SELECT
+                osztalyok.Id,
+                osztalyok.VegzesEve,
+                osztalyok.TanarId,
+                CONCAT(szemely.Vezeteknev, ' ', szemely.Keresztnev) AS TanarNev,
+                (SELECT COUNT(*) FROM szemely diak WHERE diak.OsztalyId = osztalyok.Id) AS TagokSzama
+            FROM osztalyok
+                LEFT JOIN szemely ON osztalyok.TanarId = szemely.Id
+            ORDER BY osztalyok.VegzesEve DESC
+        `;
+
+        const { rows } = await DM.runQuery(query);
+        res.json({ rows });
+    } catch (err) {
+        console.error("Hiba az osztályok lekérésekor:", err);
+        sendMessage(res, 500, "Adatbázis hiba történt az osztályok betöltése közben.");
+    }
+});
+
+app.post('/api/post/admin/osztalyok', requireAdmin, async (req, res) => {
+    const vegzesEve = Number(req.body?.vegzesEve);
+
+    if (!Number.isInteger(vegzesEve) || vegzesEve < 2000 || vegzesEve > 2100) {
+        return sendMessage(res, 400, "Érvénytelen végzési év (2000–2100)!" );
+    }
+
+    try {
+        const { rows } = await DM.runQuery('SELECT Id FROM osztalyok WHERE VegzesEve = ?', [vegzesEve]);
+        if (rows.length > 0) {
+            return sendMessage(res, 409, "Ehhez a végzési évhez már létezik osztály!");
+        }
+
+        await DM.runExecute('INSERT INTO osztalyok (VegzesEve, TanarId) VALUES (?, NULL)', [vegzesEve], req);
+        sendMessage(res, 201, "Az osztály sikeresen létrehozva!");
+    } catch (err) {
+        console.error("Hiba az osztály létrehozásakor:", err);
+        sendMessage(res, 500, "Szerverhiba történt az osztály létrehozása során.");
+    }
+});
+
+app.post('/api/post/admin/osztalyok/update', requireAdmin, async (req, res) => {
+    const osztalyId = Number(req.body?.id);
+    const tanarId = req.body?.tanarId === null || req.body?.tanarId === '' ? null : Number(req.body?.tanarId);
+
+    if (!Number.isInteger(osztalyId) || osztalyId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen osztály azonosító!");
+    }
+
+    if (tanarId !== null && (!Number.isInteger(tanarId) || tanarId <= 0)) {
+        return sendMessage(res, 400, "Érvénytelen tanár azonosító!");
+    }
+
+    try {
+        if (tanarId !== null) {
+            const { rows } = await DM.runQuery(
+                "SELECT Id FROM szemely WHERE Id = ? AND Szerepkor IN ('tanar', 'admin') AND Aktiv = 1",
+                [tanarId]
+            );
+            if (rows.length === 0) {
+                return sendMessage(res, 400, "A kiválasztott felhasználó nem aktív tanár!");
+            }
+        }
+
+        await DM.runExecute('UPDATE osztalyok SET TanarId = ? WHERE Id = ?', [tanarId, osztalyId], req);
+        sendMessage(res, 200, "Az osztály osztályfőnöke frissítve!");
+    } catch (err) {
+        console.error("Hiba az osztály tanárának módosításakor:", err);
+        sendMessage(res, 500, "Szerverhiba történt a módosítás során.");
+    }
+});
+
+app.post('/api/post/admin/osztalyok/delete', requireAdmin, async (req, res) => {
+    const osztalyId = Number(req.body?.id);
+    if (!Number.isInteger(osztalyId) || osztalyId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen osztály azonosító!");
+    }
+
+    try {
+        await DM.runInTransaction(async (connection) => {
+            await connection.execute('UPDATE szemely SET OsztalyId = NULL WHERE OsztalyId = ?', [osztalyId]);
+            await connection.execute('DELETE FROM osztalyok WHERE Id = ?', [osztalyId]);
+        });
+        sendMessage(res, 200, "Az osztály sikeresen törölve (a tagok osztályhoz rendelése megszűnt).");
+    } catch (err) {
+        console.error("Hiba az osztály törlésekor:", err);
+        sendMessage(res, 500, "Szerverhiba történt az osztály törlése során.");
+    }
+});
+
+// Diák osztályhoz rendelése / eltávolítása
+app.post('/api/post/admin/user-osztaly', requireAdmin, async (req, res) => {
+    const userId = Number(req.body?.userId);
+    const osztalyId = req.body?.osztalyId === null || req.body?.osztalyId === '' ? null : Number(req.body?.osztalyId);
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return sendMessage(res, 400, "Érvénytelen felhasználói azonosító!");
+    }
+
+    if (osztalyId !== null && (!Number.isInteger(osztalyId) || osztalyId <= 0)) {
+        return sendMessage(res, 400, "Érvénytelen osztály azonosító!");
+    }
+
+    try {
+        if (osztalyId !== null) {
+            const { rows: classRows } = await DM.runQuery('SELECT Id FROM osztalyok WHERE Id = ?', [osztalyId]);
+            if (classRows.length === 0) {
+                return sendMessage(res, 400, "A kiválasztott osztály nem található!");
+            }
+        }
+
+        await DM.runExecute('UPDATE szemely SET OsztalyId = ? WHERE Id = ?', [osztalyId, userId], req);
+        sendMessage(res, 200, osztalyId === null ? "A felhasználó eltávolítva az osztályból." : "A felhasználó osztályhoz rendelve.");
+    } catch (err) {
+        console.error("Hiba a felhasználó osztályhoz rendelésekor:", err);
+        sendMessage(res, 500, "Szerverhiba történt a művelet során.");
     }
 });
 

@@ -85,6 +85,23 @@ class DataModule {
             return false;
         }
     }
+    async runInTransaction(callback) {
+    const connection = await this.pool.getConnection();
+    try {
+        await connection.beginTransaction();
+        const result = await callback(connection);
+        await connection.commit();
+        return result;
+    } catch (err) {
+        await connection.rollback();
+        console.error('Sql Transaction Error:', err);
+        throw err;
+    } finally {
+        connection.release();
+    }
 }
+
+}
+
 
 module.exports = DataModule;
