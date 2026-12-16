@@ -1,0 +1,64 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - '*' # Triggers on tags like v1.0.0, v1.0.1, etc.
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.13.1'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --omit=dev
+          else
+            npm install --omit=dev
+          fi
+
+      - name: Rebuild argon2 from source for Ubuntu 24.04
+        run: |
+          rm -rf node_modules/argon2
+          npm install argon2 --build-from-source
+
+      - name: Verify dotenv and argon2 work
+        run: |
+          node -e "require('dotenv'); require('argon2').hash('smoke-test').then(h => console.log('Modules OK:', h.slice(0, 20)))"
+
+      - name: Package Linux release archive
+        run: |
+          ARCHIVE="/tmp/alumnicms-${{ github.ref_name }}-linux-x64.tar.gz"
+          tar \
+            --anchored \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./.env*' \
+            --no-anchored \
+            --exclude='*.tar.gz' \
+            -czf "$ARCHIVE" .
+          tar -tzf "$ARCHIVE" | grep -q 'node_modules/dotenv/dist/index.cjs'
+          mkdir -p dist
+          mv "$ARCHIVE" dist/
+          (cd dist && sha256sum *.tar.gz > checksums.txt)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.tar.gz
+            dist/checksums.txt
